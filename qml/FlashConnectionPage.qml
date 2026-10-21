@@ -1,0 +1,514 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: recognitionPage
+    required property var host
+    clip: true
+    property bool boardConnected: host.selectedDevice && host.deviceIsConnected(host.selectedDevice.device_id)
+
+    ScrollView {
+        id: d3BootScroll
+        objectName: "d3BootScroll"
+        visible: host.selectedDeviceIsD3G && host.flashSetupStep === host.d3BootModeStep
+        anchors.fill: parent
+        clip: true
+        contentWidth: availableWidth
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        ScrollBar.vertical.policy: ScrollBar.AsNeeded
+
+        ColumnLayout {
+            width: Math.max(0, Math.min(d3BootScroll.availableWidth - 16, 540))
+            x: Math.max(8, (d3BootScroll.availableWidth - width) / 2)
+            spacing: 4
+
+            Rectangle {
+                id: d3BootModeDemo
+                objectName: "d3BootModeDemo"
+                property int phase: 0
+                visible: d3BootScroll.visible
+                Layout.fillWidth: true
+                Layout.preferredHeight: 82
+                Layout.topMargin: 2
+                radius: 7
+                color: host.darkMode ? "#202B33" : "#F5F9FC"
+                border.color: host.borderColor
+                clip: true
+
+                Image {
+                    id: d3BootBoardCrop
+                    x: 6
+                    y: 6
+                    width: 132
+                    height: 70
+                    source: "qrc:/images/topst_d3-g.png"
+                    sourceClipRect: Qt.rect(1245, 1040, 302, 160)
+                    fillMode: Image.Stretch
+                    smooth: true
+                    mipmap: true
+                }
+
+                Rectangle {
+                    id: d3BootSwitchMarker
+                    objectName: "d3BootSwitchMarker"
+                    x: d3BootBoardCrop.x + d3BootBoardCrop.width * 0.285 - width / 2
+                    y: d3BootBoardCrop.y + d3BootBoardCrop.height * 0.47 - height / 2
+                    width: d3BootModeDemo.phase <= 2 ? 22 : 17
+                    height: width
+                    radius: width / 2
+                    color: "transparent"
+                    border.width: 3
+                    border.color: d3BootModeDemo.phase === 1 || d3BootModeDemo.phase === 2 ? host.bootHoldColor : (d3BootModeDemo.phase <= 2 ? host.activeColor : "#80FFFFFF")
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: 140
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: d3ResetSwitchMarker
+                    objectName: "d3ResetSwitchMarker"
+                    x: d3BootBoardCrop.x + d3BootBoardCrop.width * 0.685 - width / 2
+                    y: d3BootBoardCrop.y + d3BootBoardCrop.height * 0.703 - height / 2
+                    width: d3BootModeDemo.phase === 2 ? 22 : 17
+                    height: width
+                    radius: width / 2
+                    color: "transparent"
+                    border.width: 3
+                    border.color: d3BootModeDemo.phase === 2 ? "#F59E0B" : "#80FFFFFF"
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: 140
+                        }
+                    }
+                }
+
+                Column {
+                    anchors.left: d3BootBoardCrop.right
+                    anchors.leftMargin: 12
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+                    Text {
+                        width: parent.width
+                        text: host.t("firmwareMode")
+                        color: host.titleColor
+                        font.pixelSize: 13
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        width: parent.width
+                        text: [host.t("bootPress"), host.t("bootHold"), host.t("resetToggle"), host.t("bootRelease")][d3BootModeDemo.phase]
+                        color: d3BootModeDemo.phase === 2 ? "#D97706" : (d3BootModeDemo.phase === 1 ? host.bootHoldColor : host.activeTextColor)
+                        font.pixelSize: 12
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                }
+
+                Timer {
+                    interval: 850
+                    repeat: true
+                    running: d3BootModeDemo.visible && host.currentStep === 3 && host.flashSetupStep === host.d3BootModeStep
+                    onTriggered: d3BootModeDemo.phase = (d3BootModeDemo.phase + 1) % 4
+                }
+            }
+
+            Text {
+                text: host.t("bootInstruction")
+                color: host.bodyColor
+                font.pixelSize: 11
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            PrimaryActionButton {
+                theme: host
+                objectName: "d3BootNextButton"
+                text: host.t("next")
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 130
+                Layout.preferredHeight: 34
+                onClicked: {
+                    host.goToFlashSetupStep(host.d3DetectionStep);
+                    Qt.callLater(function () {
+                        DeviceManager.refresh();
+                    });
+                }
+            }
+
+            Item {
+                Layout.preferredHeight: 2
+            }
+        }
+    }
+
+    ColumnLayout {
+        id: recognitionContent
+        objectName: "recognitionContent"
+        visible: !host.selectedDeviceIsAiG && !host.selectedDeviceIsVcpG && (!host.selectedDeviceIsD3G || host.flashSetupStep === host.d3DetectionStep)
+        anchors.centerIn: parent
+        width: Math.min(parent.width, 500)
+        spacing: 12
+
+        Text {
+            text: host.selectedDeviceIsD3G ? (host.d3DriverStepEnabled ? host.t("usbDriverStep3") : host.t("boardConnectionStep2")) : host.t("usbDriverStep2")
+            color: host.titleColor
+            font.pixelSize: 18
+            font.bold: true
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 8
+            Rectangle {
+                width: 12
+                height: 12
+                radius: 6
+                color: recognitionPage.boardConnected ? host.successColor : host.disconnectedColor
+            }
+            Text {
+                text: recognitionPage.boardConnected ? host.t("connected") : host.t("disconnected")
+                color: recognitionPage.boardConnected ? host.successColor : host.disconnectedColor
+                font.pixelSize: 16
+                font.bold: true
+            }
+        }
+
+        Text {
+            text: host.selectedDevice ? host.connectionGuideForDevice(host.selectedDevice.device_id) : ""
+            color: host.bodyColor
+            font.pixelSize: 13
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 8
+            SecondaryActionButton {
+                theme: host
+                text: host.t("checkAgain")
+                Layout.preferredWidth: 110
+                Layout.preferredHeight: 40
+                onClicked: {
+                    DeviceManager.refresh();
+                }
+            }
+            PrimaryActionButton {
+                theme: host
+                text: host.t("startFlash")
+                enabled: recognitionPage.boardConnected
+                Layout.preferredWidth: 130
+                Layout.preferredHeight: 40
+                onClicked: host.beginFlashPipeline()
+            }
+        }
+    }
+
+    ScrollView {
+        id: vcpComScroll
+        objectName: "vcpComScroll"
+        visible: host.selectedDeviceIsVcpG
+        anchors.fill: parent
+        clip: true
+        contentWidth: availableWidth
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        ScrollBar.vertical.policy: ScrollBar.AsNeeded
+
+        ColumnLayout {
+            width: Math.max(0, Math.min(vcpComScroll.availableWidth - 16, 540))
+            x: Math.max(8, (vcpComScroll.availableWidth - width) / 2)
+            spacing: 10
+
+            Text {
+                text: host.t("chooseVcpCom")
+                color: host.titleColor
+                font.pixelSize: 14
+                font.bold: true
+                Layout.fillWidth: true
+                Layout.topMargin: 8
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+
+                ComboBox {
+                    id: vcpSerialPortBox
+                    objectName: "vcpSerialPortBox"
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    Layout.preferredHeight: 34
+                    model: SerialPortManager.ports
+                    textRole: "label"
+                    currentIndex: SerialPortManager.selectedPortPosition
+                    displayText: currentIndex >= 0 ? currentText : host.t("selectUsbCom")
+                    contentItem: Text {
+                        text: vcpSerialPortBox.displayText
+                        color: host.titleColor
+                        font.pixelSize: 12
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+                    onActivated: function (index) {
+                        SerialPortManager.selectPortAt(index);
+                    }
+                }
+
+                SecondaryActionButton {
+                    theme: host
+                    text: host.t("refresh")
+                    Layout.preferredWidth: 88
+                    Layout.preferredHeight: 34
+                    onClicked: SerialPortManager.refresh()
+                }
+            }
+
+            Text {
+                visible: SerialPortManager.ports.length === 0
+                text: host.t("noUsbCom")
+                color: host.dangerColor
+                font.pixelSize: 10
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            Text {
+                visible: SerialPortManager.ports.length > 1 && SerialPortManager.selectedPortPosition < 0
+                text: host.t("selectVcpCom")
+                color: host.mutedColor
+                font.pixelSize: 10
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            PrimaryActionButton {
+                theme: host
+                objectName: "vcpComFlashButton"
+                text: host.t("startFlash")
+                enabled: SerialPortManager.selectedPortNumber.length > 0
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 130
+                Layout.preferredHeight: 34
+                onClicked: host.beginFlashPipeline()
+            }
+
+            Item {
+                Layout.preferredHeight: 2
+            }
+        }
+    }
+
+    ScrollView {
+        id: aiBootScroll
+        visible: host.selectedDeviceIsAiG
+        anchors.fill: parent
+        clip: true
+        contentWidth: availableWidth
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        ScrollBar.vertical.policy: ScrollBar.AsNeeded
+
+        ColumnLayout {
+            width: Math.max(0, Math.min(aiBootScroll.availableWidth - 16, 540))
+            x: Math.max(8, (aiBootScroll.availableWidth - width) / 2)
+            spacing: 4
+
+            Text {
+                visible: host.flashSetupStep === 3
+                text: host.t("chooseAiCom")
+                color: host.titleColor
+                font.pixelSize: 14
+                font.bold: true
+                Layout.fillWidth: true
+                Layout.topMargin: 8
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            Rectangle {
+                id: aiBootModeDemo
+                objectName: "aiBootModeDemo"
+                property int phase: 0
+                visible: host.flashSetupStep === 2
+                Layout.fillWidth: true
+                Layout.preferredHeight: 82
+                Layout.topMargin: 2
+                radius: 7
+                color: host.darkMode ? "#202B33" : "#F5F9FC"
+                border.color: host.borderColor
+                clip: true
+
+                Image {
+                    id: aiBootBoardCrop
+                    x: 6
+                    y: 6
+                    width: 132
+                    height: 70
+                    source: "qrc:/images/topst_ai-g.png"
+                    sourceClipRect: Qt.rect(1300, 1060, 302, 160)
+                    fillMode: Image.Stretch
+                    smooth: true
+                    mipmap: true
+                }
+
+                Rectangle {
+                    id: aiBootSwitchMarker
+                    objectName: "aiBootSwitchMarker"
+                    x: aiBootBoardCrop.x + aiBootBoardCrop.width * 0.318 - width / 2
+                    y: aiBootBoardCrop.y + aiBootBoardCrop.height * 0.47 - height / 2
+                    width: aiBootModeDemo.phase <= 2 ? 22 : 17
+                    height: width
+                    radius: width / 2
+                    color: "transparent"
+                    border.width: 3
+                    border.color: aiBootModeDemo.phase === 1 || aiBootModeDemo.phase === 2 ? host.bootHoldColor : (aiBootModeDemo.phase <= 2 ? host.activeColor : "#80FFFFFF")
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: 140
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: aiResetSwitchMarker
+                    objectName: "aiResetSwitchMarker"
+                    x: aiBootBoardCrop.x + aiBootBoardCrop.width * 0.726 - width / 2
+                    y: aiBootBoardCrop.y + aiBootBoardCrop.height * 0.703 - height / 2
+                    width: aiBootModeDemo.phase === 2 ? 22 : 17
+                    height: width
+                    radius: width / 2
+                    color: "transparent"
+                    border.width: 3
+                    border.color: aiBootModeDemo.phase === 2 ? "#F59E0B" : "#80FFFFFF"
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: 140
+                        }
+                    }
+                }
+
+                Column {
+                    anchors.left: aiBootBoardCrop.right
+                    anchors.leftMargin: 12
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+                    Text {
+                        width: parent.width
+                        text: host.t("firmwareMode")
+                        color: host.titleColor
+                        font.pixelSize: 13
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        width: parent.width
+                        text: [host.t("bootPress"), host.t("bootHold"), host.t("resetToggle"), host.t("bootRelease")][aiBootModeDemo.phase]
+                        color: aiBootModeDemo.phase === 2 ? "#D97706" : (aiBootModeDemo.phase === 1 ? host.bootHoldColor : host.activeTextColor)
+                        font.pixelSize: 12
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                }
+
+                Timer {
+                    interval: 850
+                    repeat: true
+                    running: aiBootModeDemo.visible && host.currentStep === 3 && host.flashSetupStep === 2
+                    onTriggered: aiBootModeDemo.phase = (aiBootModeDemo.phase + 1) % 4
+                }
+            }
+
+            Text {
+                visible: host.flashSetupStep === 2
+                text: host.t("bootInstruction")
+                color: host.bodyColor
+                font.pixelSize: 11
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            RowLayout {
+                visible: host.flashSetupStep === 3
+                Layout.fillWidth: true
+                spacing: 6
+                ComboBox {
+                    id: aiSerialPortBox
+                    objectName: "aiSerialPortBox"
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    Layout.preferredHeight: 34
+                    model: SerialPortManager.ports
+                    textRole: "label"
+                    currentIndex: SerialPortManager.selectedPortPosition
+                    displayText: currentIndex >= 0 ? currentText : host.t("selectUsbCom")
+                    contentItem: Text {
+                        text: aiSerialPortBox.displayText
+                        color: host.titleColor
+                        font.pixelSize: 12
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+                    onActivated: function (index) {
+                        SerialPortManager.selectPortAt(index);
+                    }
+                }
+                SecondaryActionButton {
+                    theme: host
+                    text: host.t("refresh")
+                    Layout.preferredWidth: 88
+                    Layout.preferredHeight: 34
+                    onClicked: SerialPortManager.refresh()
+                }
+            }
+
+            Text {
+                visible: host.flashSetupStep === 3 && SerialPortManager.ports.length === 0
+                text: host.t("noUsbCom")
+                color: host.dangerColor
+                font.pixelSize: 10
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+            }
+            Text {
+                visible: host.flashSetupStep === 3 && SerialPortManager.ports.length > 1 && SerialPortManager.selectedPortPosition < 0
+                text: host.t("selectAiCom")
+                color: host.mutedColor
+                font.pixelSize: 10
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            PrimaryActionButton {
+                theme: host
+                objectName: "aiStepActionButton"
+                text: host.flashSetupStep === 2 ? host.t("next") : host.t("startFlash")
+                enabled: host.simulatedAiGConnected || (AiNetworkManager.networkConfigured && (host.flashSetupStep === 2 || SerialPortManager.selectedPortNumber.length > 0))
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 130
+                Layout.preferredHeight: 34
+                onClicked: {
+                    if (host.flashSetupStep === 2)
+                        host.goToFlashSetupStep(3);
+                    else
+                        host.beginFlashPipeline();
+                }
+            }
+
+            Item {
+                Layout.preferredHeight: 2
+            }
+        }
+    }
+}

@@ -1,0 +1,3 @@
+#pragma once
+
+#define TOPST_IMAGER_VERSION "@PROJECT_VERSION@"

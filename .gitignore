@@ -1,0 +1,24 @@
+# Local build and release output
+/build/
+/dist/
+/release/
+
+# CMake and Qt Creator user state
+CMakeUserPresets.json
+*.user
+*.user.*
+.qt/
+
+# IDE and operating-system files
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files and logs
+*.log
+*.tmp
+*.bak
+*~

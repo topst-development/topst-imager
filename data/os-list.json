@@ -1,0 +1,270 @@
+{
+  "api_version": "1.0",
+  "last_updated": "2026-10-19T09:05:00Z",
+  "devices": [
+    {
+      "device_id": "d3-g",
+      "device_name": "TOPST D3-G",
+      "description": "Arm CPU 기반 고성능 멀티코어 싱글보드 컴퓨터",
+      "icon_url": "qrc:/images/topst_d3-g.png",
+      "categories": [
+        {
+          "category_name": "Ubuntu Desktop",
+          "description": "그래픽 데스크톱 환경",
+          "os_list": [
+            {
+              "os_id": "d3-g-ubuntu-desktop-v1.0.0",
+              "name": "Ubuntu Desktop",
+              "description": "D3-G Ubuntu 22.04 Weston Desktop",
+              "version": "v1.0.0",
+              "release_date": "2025-06-19",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Ubuntu/22.04/ubuntu-22.04-topst-weston_desktop-v1.0.0.zip",
+              "download_size": 2017386186,
+              "extract_size": 4299683060,
+              "image_file": "ubuntu-22.04-topst-weston_desktop-v1.0.0/ubuntu-22.04-topst-weston_desktop-v1.0.0/d3g.fai"
+            },
+            {
+              "os_id": "d3-g-ubuntu-desktop-v1.1.0-r01",
+              "name": "Ubuntu Desktop",
+              "description": "D3-G Ubuntu 22.04 Gnome Desktop",
+              "version": "v1.1.0-r01",
+              "release_date": "2025-09-03",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Ubuntu/22.04/v1.1.0/d3g-ubuntu-22.04-gnome_desktop-v1.1.0-r01.zip",
+              "download_size": 2527390355,
+              "extract_size": 6025121992,
+              "image_file": "d3g-ubuntu-22.04-gnome_desktop-v1.1.0-r01/d3g.fai"
+            },
+            {
+              "os_id": "d3-g-ubuntu-desktop-v1.2.0-r01",
+              "name": "Ubuntu Desktop",
+              "description": "D3-G Ubuntu 22.04 Gnome Desktop",
+              "version": "v1.2.0-r01",
+              "release_date": "2025-10-02",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Ubuntu/22.04/v1.2.0/d3g-ubuntu-22.04-gnome-v1.2.0-r01.zip",
+              "download_size": 2555542732,
+              "extract_size": 6101668040,
+              "image_file": "d3g-ubuntu-22.04-gnome-v1.2.0-r01/d3g.fai"
+            },
+            {
+              "os_id": "d3-g-ubuntu-desktop-v1.3.0-r01",
+              "name": "Ubuntu Desktop",
+              "description": "D3-G Ubuntu 22.04 Gnome Desktop",
+              "version": "v1.3.0-r01",
+              "release_date": "2026-01-19",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Ubuntu/22.04/v1.3.0/d3g-ubuntu-22.04-gnome-v1.3.0-r01.zip",
+              "download_size": 2611950560,
+              "extract_size": 6156754669,
+              "image_file": "d3g-ubuntu-22.04-gnome-v1.3.0-r01/d3g.fai"
+            }
+          ]
+        },
+        {
+          "category_name": "Ubuntu Headless",
+          "description": "서버 및 콘솔 환경",
+          "os_list": [
+            {
+              "os_id": "d3-g-ubuntu-headless-v1.0.0",
+              "name": "Ubuntu Headless",
+              "description": "D3-G Ubuntu 22.04 Headless",
+              "version": "v1.0.0",
+              "release_date": "2025-06-19",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Ubuntu/22.04/ubuntu-22.04-topst-headless-v1.0.0.zip",
+              "download_size": 1249893122,
+              "extract_size": 2603058028,
+              "image_file": "ubuntu-22.04-topst-headless-v1.0.0/ubuntu-22.04-topst-headless-v1.0.0/d3g.fai"
+            },
+            {
+              "os_id": "d3-g-ubuntu-headless-v1.1.0-r01",
+              "name": "Ubuntu Headless",
+              "description": "D3-G Ubuntu 22.04 Headless",
+              "version": "v1.1.0-r01",
+              "release_date": "2025-09-03",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Ubuntu/22.04/v1.1.0/d3g-ubuntu-22.04-headless-v1.1.0-r01.zip",
+              "download_size": 1265815057,
+              "extract_size": 2661836488,
+              "image_file": "d3g-ubuntu-22.04-headless-v1.1.0-r01/d3g.fai"
+            },
+            {
+              "os_id": "d3-g-ubuntu-headless-v1.2.0-r01",
+              "name": "Ubuntu Headless",
+              "description": "D3-G Ubuntu 22.04 Headless",
+              "version": "v1.2.0-r01",
+              "release_date": "2025-10-02",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Ubuntu/22.04/v1.2.0/d3g-ubuntu-headless-v1.2.0-r01.zip",
+              "download_size": 1280957443,
+              "extract_size": 2702730952,
+              "image_file": "d3g-ubuntu-headless-v1.2.0-r01/d3g.fai"
+            },
+            {
+              "os_id": "d3-g-ubuntu-headless-v1.3.0-r01",
+              "name": "Ubuntu Headless",
+              "description": "D3-G Ubuntu 22.04 Headless",
+              "version": "v1.3.0-r01",
+              "release_date": "2026-01-19",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Ubuntu/22.04/v1.3.0/d3g-ubuntu-headless-v1.3.0-r01.zip",
+              "download_size": 1292598258,
+              "extract_size": 2745736941,
+              "image_file": "d3g-ubuntu-headless-v1.3.0-r01/d3g.fai"
+            }
+          ]
+        },
+        {
+          "category_name": "Yocto",
+          "description": "TOPST 임베디드 Linux 이미지",
+          "os_list": [
+            {
+              "os_id": "d3-g-yocto-v1.0.0",
+              "name": "Yocto",
+              "description": "D3-G Yocto image",
+              "version": "v1.0.0",
+              "release_date": "2025-06-19",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Yocto/D3G-TOPST-Yocto-image-v1.0.0.zip",
+              "download_size": 219555565,
+              "extract_size": 828867450,
+              "image_file": "D3G-TOPST-Yocto-image-v1.0.0/D3G-TOPST-Yocto-image-v1.0.0/output_d3g.fai"
+            },
+            {
+              "os_id": "d3-g-yocto-v1.1.0-r01",
+              "name": "Yocto",
+              "description": "D3-G Yocto image",
+              "version": "v1.1.0-r01",
+              "release_date": "2025-09-03",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Yocto/v1.1.0/d3g-yp4-v1.1.0-r01.zip",
+              "download_size": 221534509,
+              "extract_size": 834670806,
+              "image_file": "d3g-yp4-v1.1.0-r01/output_d3g.fai"
+            },
+            {
+              "os_id": "d3-g-yocto-v1.2.0-r01",
+              "name": "Yocto",
+              "description": "D3-G Yocto image",
+              "version": "v1.2.0-r01",
+              "release_date": "2025-10-02",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Yocto/v1.2.0/d3g-yp4-v1.2.0-r01.zip",
+              "download_size": 221704849,
+              "extract_size": 835719382,
+              "image_file": "d3g-yp4-v1.2.0-r01/output_d3g.fai"
+            },
+            {
+              "os_id": "d3-g-yocto-v1.3.0-r01",
+              "name": "Yocto",
+              "description": "D3-G Yocto image",
+              "version": "v1.3.0-r01",
+              "release_date": "2026-01-19",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Yocto/v1.3.0/d3g-yp4-v1.3.0-r01.zip",
+              "download_size": 219171864,
+              "extract_size": 826842875,
+              "image_file": "d3g-yp4-v1.3.0-r01/output_d3g.fai"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device_id": "ai-g",
+      "device_name": "TOPST AI-G",
+      "description": "비전 기반 AI 시스템을 위한 Edge NPU 싱글보드 컴퓨터",
+      "icon_url": "qrc:/images/topst_ai-g.png",
+      "categories": [
+        {
+          "category_name": "Ubuntu Headless",
+          "description": "서버 및 콘솔 환경",
+          "os_list": [
+            {
+              "os_id": "ai-g-ubuntu-headless-v1.0.0-r01",
+              "name": "Ubuntu Headless",
+              "description": "AI-G Ubuntu 22.04 Headless",
+              "version": "v1.0.0-r01",
+              "release_date": "2026-01-19",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Ubuntu/22.04/v1.0.0/aig-ubuntu-headless-v1.0.0-r01.zip",
+              "download_size": 459341685,
+              "extract_size": 1261689207,
+              "image_file": "aig-ubuntu-headless-v1.0.0-r01/output_aig.fai"
+            }
+          ]
+        },
+        {
+          "category_name": "Yocto",
+          "description": "TOPST 임베디드 Linux 이미지",
+          "os_list": [
+            {
+              "os_id": "ai-g-yocto-v1.0.0-r01",
+              "name": "Yocto",
+              "description": "AI-G Yocto image",
+              "version": "v1.0.0-r01",
+              "release_date": "2025-06-19",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Yocto/AIG-TOPST-Yocto-image-v1.0.0.zip",
+              "download_size": 94013561,
+              "extract_size": 364104054,
+              "image_file": "AIG-TOPST-Yocto-image-v1.0.0/AIG-TOPST-Yocto-image-v1.0.0/output_aig.fai"
+            },
+            {
+              "os_id": "ai-g-yocto-v1.1.0-r01",
+              "name": "Yocto",
+              "description": "AI-G Yocto image",
+              "version": "v1.1.0-r01",
+              "release_date": "2026-01-19",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Yocto/v1.1.0/aig-yp4-v1.1.0-r01.zip",
+              "download_size": 105912002,
+              "extract_size": 408148454,
+              "image_file": "aig-yp4-v1.1.0-r01/aig-yp4-v1.1.0-r01/output_aig.fai"
+            },
+            {
+              "os_id": "ai-g-yocto-v1.2.0-r01",
+              "name": "Yocto",
+              "description": "AI-G Yocto image",
+              "version": "v1.2.0-r01",
+              "release_date": "2026-10-14",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/Yocto/v1.2.0/aig-yp4-v1.2.0-r01.zip",
+              "download_size": 107330323,
+              "extract_size": 408295851,
+              "image_file": "aig-yp4-v1.2.0-r01/output_aig.fai"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device_id": "vcp-g",
+      "device_name": "TOPST VCP-G",
+      "description": "Cortex-R 코어 기반 32-bit MCU 싱글보드 컴퓨터",
+      "icon_url": "qrc:/images/topst_vcp-g.png",
+      "categories": [
+        {
+          "category_name": "FreeRTOS",
+          "description": "TOPST 임베디드 FreeRTOS 이미지",
+          "os_list": [
+            {
+              "os_id": "vcp-g-freertos-v1.0.0",
+              "name": "FreeRTOS",
+              "description": "VCP-G FreeRTOS image",
+              "version": "v1.0.0",
+              "release_date": "2025-06-25",
+              "icon_url": "",
+              "download_url": "https://topst-downloads.s3.ap-northeast-2.amazonaws.com/RTOS/VCPG-TOPST-FreeRTOS-image-v1.0.0.zip",
+              "download_size": 3085499,
+              "extract_size": 6507411,
+              "image_file": "tcc70xx_pflash_boot_2M_ECC.rom"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "devices": [
+    {
+      "device_id": "d3-g",
+      "device_name": "TOPST D3-G",
+      "hardware_ids": [],
+      "display_name_patterns": [
+        "Telechips TCC???? VTC USB Driver"
+      ],
+      "setup_classes": [
+        "USB"
+      ],
+      "platforms": {
+        "linux": {
+          "display_name_patterns": [
+            "*Telechips*"
+          ]
+        }
+      }
+    },
+    {
+      "device_id": "ai-g",
+      "device_name": "TOPST AI-G",
+      "hardware_ids": []
+    },
+    {
+      "device_id": "vcp-g",
+      "device_name": "TOPST VCP-G",
+      "hardware_ids": []
+    }
+  ]
+}
