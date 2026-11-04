@@ -147,7 +147,7 @@ automatically at configure time:
 2. Configure and build from a PowerShell prompt in the repository root:
 
    ```powershell
-   $env:Path = "C:\Qt\6.12.0\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;$env:Path"
+   $env:Path = "C:\Qt\Tools\CMake_64\bin;C:\Qt\6.12.0\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;$env:Path"
    cmake -S . -B build/windows -G "MinGW Makefiles" `
        -DCMAKE_BUILD_TYPE=Release `
        -DCMAKE_PREFIX_PATH=C:\Qt\6.12.0\mingw_64
@@ -412,7 +412,7 @@ image progress, recovery of temporary folders after an abnormal exit, and the
 official download URL policy. Run them with:
 
 ```powershell
-$env:Path = "C:\Qt\6.12.0\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;$env:Path"
+$env:Path = "C:\Qt\Tools\CMake_64\bin;C:\Qt\6.12.0\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;$env:Path"
 cmake -S . -B build/tests -G "MinGW Makefiles" `
     -DCMAKE_BUILD_TYPE=Debug `
     -DCMAKE_PREFIX_PATH=C:\Qt\6.12.0\mingw_64 `
