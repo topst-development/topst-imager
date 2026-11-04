@@ -14,4 +14,5 @@ public:
 
     Q_INVOKABLE bool copyText(const QString &text) const;
     Q_INVOKABLE bool openLogFolder() const;
+    Q_INVOKABLE bool openCommunity() const;
 };

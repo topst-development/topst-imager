@@ -35,3 +35,9 @@ bool AppSupport::openLogFolder() const
     return QDesktopServices::openUrl(
         QUrl::fromLocalFile(logInfo.absolutePath()));
 }
+
+bool AppSupport::openCommunity() const
+{
+    return QDesktopServices::openUrl(
+        QUrl(QStringLiteral("https://community.topst.ai/")));
+}

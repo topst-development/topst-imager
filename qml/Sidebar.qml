@@ -91,7 +91,7 @@ Rectangle {
                 enabled: parent.enabled
                 cursorShape: Qt.PointingHandCursor
             }
-            text: "⚙  " + host.t("options")
+            text: host.t("options")
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.maximumWidth: parent.width

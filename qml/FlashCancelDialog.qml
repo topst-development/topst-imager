@@ -108,6 +108,6 @@ Dialog {
         host.preparedDeviceId = "";
         host.preparedWorkDirectory = "";
         host.preparedImageFileName = "";
-        host.goToFlashSetupStep(host.selectedDeviceIsD3G ? host.d3DetectionStep : (host.selectedDeviceIsAiG ? 3 : (host.selectedDeviceIsVcpG ? 1 : 2)));
+        host.goToFlashSetupStep(host.selectedDeviceIsD3G ? host.d3BootModeStep : (host.selectedDeviceIsAiG ? 2 : (host.selectedDeviceIsVcpG ? 1 : 2)));
     }
 }

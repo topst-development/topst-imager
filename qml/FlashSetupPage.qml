@@ -20,20 +20,43 @@ Rectangle {
             spacing: 8
 
             Repeater {
-                model: host.selectedDeviceIsAiG ? [host.numberedStep(1, "ethernet"), host.numberedStep(2, "bootMode"), host.numberedStep(3, "comPort"), host.numberedStep(4, "flash")] : (host.selectedDeviceIsD3G ? (host.d3DriverStepEnabled ? [host.numberedStep(1, "driverGuide"), host.numberedStep(2, "bootMode"), host.numberedStep(3, "boardDetection"), host.numberedStep(4, "flash")] : [host.numberedStep(1, "bootMode"), host.numberedStep(2, "boardDetection"), host.numberedStep(3, "flash")]) : (host.selectedDeviceIsVcpG ? [host.numberedStep(1, "bootMode"), host.numberedStep(2, "comPort"), host.numberedStep(3, "flash")] : [host.numberedStep(1, "driverGuide"), host.numberedStep(2, "boardDetection"), host.numberedStep(3, "flash")]))
+                model: host.selectedDeviceIsAiG ? [host.numberedStep(1, "ethernet"), host.numberedStep(2, "bootModeAndComPort"), host.numberedStep(3, "flash")] : (host.selectedDeviceIsD3G ? (host.d3DriverStepEnabled ? [host.numberedStep(1, "driverGuide"), host.numberedStep(2, "bootModeAndBoardDetection"), host.numberedStep(3, "flash")] : [host.numberedStep(1, "bootModeAndBoardDetection"), host.numberedStep(2, "flash")]) : (host.selectedDeviceIsVcpG ? [host.numberedStep(1, "bootMode"), host.numberedStep(2, "comPort"), host.numberedStep(3, "flash")] : [host.numberedStep(1, "driverGuide"), host.numberedStep(2, "boardDetection"), host.numberedStep(3, "flash")]))
 
                 Rectangle {
+                    readonly property bool isCurrentStep: index + 1 === host.flashSetupStep
+                    readonly property bool isCompletedStep: index + 1 < host.flashSetupStep
+
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 34
+                    Layout.minimumWidth: 0
+                    Layout.preferredHeight: 46
                     radius: 5
-                    color: index + 1 === host.flashSetupStep ? host.accentColor : (index + 1 < host.flashSetupStep ? host.completedIndicatorColor : host.inactiveColor)
+                    color: isCurrentStep ? host.accentColor : (isCompletedStep ? host.completedIndicatorColor : host.inactiveColor)
+                    border.color: isCurrentStep ? (host.darkMode ? "#FFFFFF" : "#003C68") : "transparent"
+                    border.width: isCurrentStep ? 2 : 0
+                    opacity: isCurrentStep ? 1.0 : (isCompletedStep ? 0.82 : 0.62)
+                    scale: isCurrentStep ? 1.035 : 1.0
+                    z: isCurrentStep ? 1 : 0
+
+                    Behavior on scale {
+                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                    }
+
+                    Behavior on opacity {
+                        NumberAnimation { duration: 150 }
+                    }
 
                     Text {
-                        anchors.centerIn: parent
+                        anchors.fill: parent
+                        anchors.margins: 5
                         text: modelData
                         color: index + 1 <= host.flashSetupStep ? host.accentForegroundColor : host.inactiveNumberColor
-                        font.pixelSize: host.selectedDeviceUsesFourFlashSteps ? 11 : 12
-                        font.bold: index + 1 === host.flashSetupStep
+                        font.pixelSize: parent.isCurrentStep ? 12 : 11
+                        font.bold: parent.isCurrentStep
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
                     }
                 }
             }
@@ -41,7 +64,7 @@ Rectangle {
 
         StackLayout {
             id: flashStepStack
-            currentIndex: host.selectedDeviceIsD3G && !host.d3DriverStepEnabled ? (host.flashSetupStep <= host.d3DetectionStep ? 1 : 2) : (host.selectedDeviceUsesFourFlashSteps ? (host.flashSetupStep === 1 ? 0 : (host.flashSetupStep <= 3 ? 1 : 2)) : host.flashSetupStep - 1)
+            currentIndex: host.selectedDeviceIsD3G && !host.d3DriverStepEnabled ? (host.flashSetupStep === 1 ? 1 : 2) : (host.flashSetupStep === 1 ? 0 : (host.flashSetupStep < host.selectedDeviceFlashStepCount ? 1 : 2))
             Layout.fillWidth: true
             Layout.fillHeight: true
 

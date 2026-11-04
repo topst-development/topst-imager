@@ -76,7 +76,7 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             Text {
-                text: "Flash"
+                text: host.t("flash")
                 color: host.bodyColor
                 Layout.fillWidth: true
             }

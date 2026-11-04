@@ -64,12 +64,10 @@ Item {
             Layout.preferredHeight: 40
             onClicked: {
                 host.goToFlashSetupStep(host.selectedDeviceIsD3G ? host.d3BootModeStep : 2);
-                if (!host.selectedDeviceIsD3G) {
-                    // Show step 2 before a potentially slow USB scan.
-                    Qt.callLater(function () {
-                        DeviceManager.refresh();
-                    });
-                }
+                // Show the combined step before a potentially slow device scan.
+                Qt.callLater(function () {
+                    DeviceManager.refresh();
+                });
             }
         }
     }
@@ -123,40 +121,24 @@ Item {
                     mipmap: true
                 }
 
-                Rectangle {
+                BootModeMarker {
                     id: vcpFwdnSwitchMarker
                     objectName: "vcpFwdnSwitchMarker"
                     x: vcpBootBoardCrop.x + vcpBootBoardCrop.width * 0.652 - width / 2
                     y: vcpBootBoardCrop.y + vcpBootBoardCrop.height * 0.257 - height / 2
-                    width: vcpBootModeDemo.phase <= 2 ? 22 : 17
-                    height: width
-                    radius: width / 2
-                    color: "transparent"
-                    border.width: 3
-                    border.color: vcpBootModeDemo.phase === 1 || vcpBootModeDemo.phase === 2 ? host.bootHoldColor : (vcpBootModeDemo.phase <= 2 ? host.activeColor : "#80FFFFFF")
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: 140
-                        }
-                    }
+                    markerColor: host.activeColor
+                    pulseActive: vcpBootModeDemo.phase === 0
+                                 || vcpBootModeDemo.phase === 1
+                                 || vcpBootModeDemo.phase === 3
                 }
 
-                Rectangle {
+                BootModeMarker {
                     id: vcpResetSwitchMarker
                     objectName: "vcpResetSwitchMarker"
                     x: vcpBootBoardCrop.x + vcpBootBoardCrop.width * 0.336 - width / 2
                     y: vcpBootBoardCrop.y + vcpBootBoardCrop.height * 0.675 - height / 2
-                    width: vcpBootModeDemo.phase === 2 ? 22 : 17
-                    height: width
-                    radius: width / 2
-                    color: "transparent"
-                    border.width: 3
-                    border.color: vcpBootModeDemo.phase === 2 ? "#F59E0B" : "#80FFFFFF"
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: 140
-                        }
-                    }
+                    markerColor: "#F59E0B"
+                    pulseActive: vcpBootModeDemo.phase === 2
                 }
 
                 Column {
@@ -185,7 +167,7 @@ Item {
                 }
 
                 Timer {
-                    interval: 850
+                    interval: 2000
                     repeat: true
                     running: vcpBootModeDemo.visible && host.currentStep === 3 && host.flashSetupStep === 1
                     onTriggered: vcpBootModeDemo.phase = (vcpBootModeDemo.phase + 1) % 4
@@ -351,6 +333,7 @@ Item {
                 onClicked: {
                     host.goToFlashSetupStep(2);
                     AiNetworkManager.refresh();
+                    SerialPortManager.refresh();
                 }
             }
 

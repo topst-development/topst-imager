@@ -102,6 +102,12 @@ void FwdnManager::startFlashing(const QString &deviceId,
     }
     m_imageFilePath = QFileInfo(imagePath).absoluteFilePath();
     const QString normalizedDeviceId = deviceId.trimmed().toLower();
+    m_currentDeviceIsAiG =
+        normalizedDeviceId == QStringLiteral("ai-g")
+        || normalizedDeviceId == QStringLiteral("topst ai-g");
+    m_currentDeviceIsD3G =
+        normalizedDeviceId == QStringLiteral("d3-g")
+        || normalizedDeviceId == QStringLiteral("topst d3-g");
     m_currentDeviceIsVcpG =
         normalizedDeviceId == QStringLiteral("vcp-g")
         || normalizedDeviceId == QStringLiteral("topst vcp-g");
@@ -508,6 +514,159 @@ void FwdnManager::consumeProcessOutput(QProcess *process)
 
 void FwdnManager::processCapturedOutput(QString text)
 {
+    if (m_currentDeviceIsVcpG && !m_terminalErrorReported
+        && FwdnOutputParser::indicatesVcpUsbConnectionRequired(
+            m_recentProcessOutput)) {
+        m_terminalErrorReported = true;
+        m_commandQueue.clear();
+        m_outputParser.reset();
+        setBusy(false);
+        setStatus(
+            QStringLiteral(
+                "VCP-G FWDN용 USB Type-C 케이블 연결 상태를 확인하세요."),
+            0);
+        emit vcpUsbConnectionRequired();
+        if (m_process->state() != QProcess::NotRunning)
+            m_process->kill();
+        return;
+    }
+
+    if (m_currentDeviceIsVcpG && !m_terminalErrorReported
+        && FwdnOutputParser::indicatesVcpConnectionRequired(
+            m_recentProcessOutput)) {
+        m_terminalErrorReported = true;
+        m_commandQueue.clear();
+        m_outputParser.reset();
+        setBusy(false);
+        setStatus(
+            QStringLiteral(
+                "VCP-G 전원, 부트 모드 및 COM 포트를 확인하세요."),
+            0);
+        emit vcpConnectionRequired();
+        if (m_process->state() != QProcess::NotRunning)
+            m_process->kill();
+        return;
+    }
+
+    if (m_currentDeviceIsVcpG && !m_terminalErrorReported
+        && FwdnOutputParser::indicatesVcpFwdnFailure(
+            m_recentProcessOutput)) {
+        m_terminalErrorReported = true;
+        m_commandQueue.clear();
+        m_outputParser.reset();
+        setBusy(false);
+        setStatus(
+            QStringLiteral(
+                "VCP-G FWDN에 실패했습니다."),
+            0);
+        emit vcpFwdnFailed();
+        if (m_process->state() != QProcess::NotRunning)
+            m_process->kill();
+        return;
+    }
+
+    if (m_currentDeviceIsD3G && !m_terminalErrorReported
+        && FwdnOutputParser::indicatesD3ConnectionRequired(
+            m_recentProcessOutput)) {
+        m_terminalErrorReported = true;
+        m_commandQueue.clear();
+        m_outputParser.reset();
+        setBusy(false);
+        setStatus(
+            QStringLiteral(
+                "D3-G 전원, FWDN용 USB Type-C 케이블 및 부트 모드를 확인하세요."),
+            0);
+        emit d3ConnectionRequired();
+        if (m_process->state() != QProcess::NotRunning)
+            m_process->kill();
+        return;
+    }
+
+    if (m_currentDeviceIsD3G && !m_terminalErrorReported
+        && FwdnOutputParser::indicatesD3BootModeRequired(
+            m_recentProcessOutput)) {
+        m_terminalErrorReported = true;
+        m_commandQueue.clear();
+        m_outputParser.reset();
+        setBusy(false);
+        setStatus(
+            QStringLiteral(
+                "D3-G가 Firmware Download Mode로 인식되지 않았습니다."),
+            0);
+        emit d3BootModeRequired();
+        if (m_process->state() != QProcess::NotRunning)
+            m_process->kill();
+        return;
+    }
+
+    if (m_currentDeviceIsAiG && !m_terminalErrorReported
+        && FwdnOutputParser::indicatesAiUsbConnectionRequired(
+            m_recentProcessOutput)) {
+        m_terminalErrorReported = true;
+        m_commandQueue.clear();
+        m_outputParser.reset();
+        setBusy(false);
+        setStatus(
+            QStringLiteral(
+                "AI-G FWDN용 USB Type-C 포트를 열지 못했습니다."),
+            0);
+        emit aiUsbConnectionRequired();
+        if (m_process->state() != QProcess::NotRunning)
+            m_process->kill();
+        return;
+    }
+
+    if (m_currentDeviceIsAiG && !m_terminalErrorReported
+        && FwdnOutputParser::indicatesAiConnectionRequired(
+            m_recentProcessOutput)) {
+        m_terminalErrorReported = true;
+        m_commandQueue.clear();
+        m_outputParser.reset();
+        setBusy(false);
+        setStatus(
+            QStringLiteral(
+                "AI-G TCP 수신 연결이 끊겼습니다."),
+            0);
+        emit aiConnectionRequired();
+        if (m_process->state() != QProcess::NotRunning)
+            m_process->kill();
+        return;
+    }
+
+    if (m_currentDeviceIsAiG && !m_terminalErrorReported
+        && FwdnOutputParser::indicatesAiNetworkRequired(
+            m_recentProcessOutput)) {
+        m_terminalErrorReported = true;
+        m_commandQueue.clear();
+        m_outputParser.reset();
+        setBusy(false);
+        setStatus(
+            QStringLiteral(
+                "AI-G TCP 소켓 연결에 실패했습니다."),
+            0);
+        emit aiNetworkRequired();
+        if (m_process->state() != QProcess::NotRunning)
+            m_process->kill();
+        return;
+    }
+
+    if (m_currentDeviceIsAiG && !m_terminalErrorReported
+        && FwdnOutputParser::indicatesAiBootModeRequired(
+            m_recentProcessOutput)) {
+        m_terminalErrorReported = true;
+        m_commandQueue.clear();
+        m_outputParser.reset();
+        setBusy(false);
+        setStatus(
+            QStringLiteral(
+                "AI-G가 Firmware Download Mode로 인식되지 않았습니다."),
+            0);
+        emit aiBootModeRequired();
+        if (m_process->state() != QProcess::NotRunning)
+            m_process->kill();
+        return;
+    }
+
     if (const auto progress = m_outputParser.feed(std::move(text))) {
         qDebug() << "Applying image write progress:" << *progress;
         setStatus(QStringLiteral("이미지 플래싱 중... %1%")

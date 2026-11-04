@@ -6,23 +6,15 @@ Popup {
     id: settingsPopup
     required property var host
     objectName: "settingsPopup"
-    property bool pendingDarkMode: host.darkMode
     property string pendingLanguage: host.uiLanguage
-    readonly property string koreanLanguageLabel: host.t("korean")
-    readonly property string englishLanguageLabel: host.t("english")
-    readonly property string japaneseLanguageLabel: host.t("japanese")
-    readonly property string chineseLanguageLabel: host.t("chinese")
-    readonly property string taiwaneseLanguageLabel: host.t("taiwanese")
-    readonly property var themeOptions: [
-        { value: "light", label: host.t("lightTheme") },
-        { value: "dark", label: host.t("darkTheme") }
-    ]
     readonly property var languageOptions: [
-        { value: "ko", label: host.t("korean") },
-        { value: "en", label: host.t("english") },
-        { value: "ja", label: host.t("japanese") },
-        { value: "zh", label: host.t("chinese") },
-        { value: "tw", label: host.t("taiwanese") }
+        { value: "ko", label: "한국어" },
+        { value: "en", label: "English" },
+        { value: "ja", label: "日本語" },
+        { value: "zh", label: "简体中文" },
+        { value: "tw", label: "繁體中文" },
+        { value: "th", label: "ไทย" },
+        { value: "de", label: "Deutsch" }
     ]
     function languageIndex(languageCode) {
         for (let index = 0; index < languageOptions.length; ++index) {
@@ -35,19 +27,17 @@ Popup {
         close();
     }
     function saveChanges() {
-        host.darkMode = pendingDarkMode;
         host.uiLanguage = pendingLanguage;
         close();
     }
     anchors.centerIn: Overlay.overlay
     width: 360
-    height: 330
+    height: 300
     padding: 16
     modal: true
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     onAboutToShow: {
-        pendingDarkMode = host.darkMode;
         pendingLanguage = host.uiLanguage;
     }
 
@@ -68,30 +58,10 @@ Popup {
         }
 
         Text {
-            text: host.t("theme")
-            color: host.bodyColor
-            font.pixelSize: 13
-            Layout.topMargin: 4
-        }
-
-        SettingsSelectBox {
-            id: themeSelectBox
-            objectName: "settingsThemeSelectBox"
-            theme: host
-            model: settingsPopup.themeOptions
-            currentIndex: settingsPopup.pendingDarkMode ? 1 : 0
-            Layout.fillWidth: true
-            Layout.preferredHeight: 40
-            onActivated: function (index) {
-                settingsPopup.pendingDarkMode = index === 1;
-            }
-        }
-
-        Text {
             text: host.t("language")
             color: host.bodyColor
             font.pixelSize: 13
-            Layout.topMargin: 6
+            Layout.topMargin: 4
         }
 
         SettingsSelectBox {
@@ -105,6 +75,23 @@ Popup {
             onActivated: function (index) {
                 settingsPopup.pendingLanguage = settingsPopup.languageOptions[index].value;
             }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            Layout.topMargin: 6
+            Layout.bottomMargin: 2
+            color: host.borderColor
+        }
+
+        SecondaryActionButton {
+            objectName: "settingsCommunityButton"
+            theme: host
+            text: host.t("askCommunity") + "  ↗"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 40
+            onClicked: AppSupport.openCommunity()
         }
 
         Item {

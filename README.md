@@ -32,7 +32,8 @@ AI-G does not use the VTC USB driver. Set your PC's Ethernet adapter to
 - Image write progress based on the actual FWDN output
 - VTC USB driver installation guidance for D3-G
 - Switch the user interface between Korean, English, Japanese, Chinese
-  (Simplified) and Chinese (Traditional, TW) in the options
+  (Simplified), Chinese (Traditional), Thai and German in the app options
+- Follow the Windows light or dark system theme automatically
 - Standalone GUI that runs without a separate terminal window
 - FWDN diagnostic log saved under `%LOCALAPPDATA%` on Windows
 - Copy error details, open the log folder and retry a failed operation
@@ -62,10 +63,11 @@ administrator prompt appears only for:
 
 - Installing the VTC USB driver
 
-Open **Options** at the bottom left to choose a light or dark theme and a
-language (Korean, English, Japanese, Chinese or TW). Select your settings and
-press **Save**; the changes apply without restarting the app, and the chosen
-language and theme are kept for the next launch.
+Open **App Options** at the bottom left to choose a language (Korean, English,
+Japanese, Simplified Chinese, Traditional Chinese, Thai or German). Press
+**Save** to apply it without restarting the app. The chosen language is kept
+for the next launch, while the light or dark appearance follows the Windows
+system theme automatically.
 
 For Linux, see [Building from source](#building-from-source).
 
@@ -75,7 +77,7 @@ For Linux, see [Building from source](#building-from-source).
 2. Select the TOPST board you want to flash.
 3. Select an official image or **Custom image**.
 4. Follow the connection and boot mode instructions on screen.
-5. Press **Flash** to start writing the image.
+5. Press **Start Flashing** to start writing the image.
 6. Keep the board connected until the completion message appears.
 
 A custom image can be opened with the file selection button or dragged onto the
@@ -389,9 +391,9 @@ is split into its own QML file by role.
 - `FlashConnectionPage.qml`: D3-G/AI-G boot mode and device connection setup
 - `FlashProgressPage.qml`: download and image write progress
 - `Sidebar.qml`, `SettingsPopup.qml`: shared navigation and options
-- `Translations.js`: UI text in Korean, English, Japanese, Simplified Chinese
-  and Traditional Chinese (TW)
-- `AppSettings`: stores the language and theme settings
+- `Translations.js`: UI text in Korean, English, Japanese, Simplified Chinese,
+  Traditional Chinese, Thai and German
+- `AppSettings`: stores the language setting
 - `AppSupport`: copies error details and opens the log folder
 - `*Dialog.qml`, `*Button.qml`: reusable dialogs and buttons
 

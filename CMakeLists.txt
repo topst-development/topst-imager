@@ -78,6 +78,7 @@ set(TOPST_QML_FILES
     qml/Translations.js
     qml/PrimaryActionButton.qml
     qml/SecondaryActionButton.qml
+    qml/BootModeMarker.qml
     qml/Sidebar.qml
     qml/DeviceSelectionPage.qml
     qml/OperatingSystemSelectionPage.qml

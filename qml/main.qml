@@ -23,6 +23,10 @@ Window {
     property string preparedDeviceId: ""
     property string preparedWorkDirectory: ""
     property string preparedImageFileName: ""
+    property bool reusePreparedFlash: false
+    property int pendingErrorMainStep: -1
+    property int pendingErrorFlashStep: -1
+    property string pendingErrorRecoveryMode: ""
     property bool customImageMode: false
     property string uiLanguage: AppSettings.language
     onUiLanguageChanged: {
@@ -40,6 +44,44 @@ Window {
     }
     function localizedBackendMessage(value) {
         return Translations.backendMessage(uiLanguage, value);
+    }
+    function showOperationError(message, retryMode, mainStep, flashStep,
+                                recoveryMode) {
+        if (!message || message.length === 0)
+            return;
+        recoveryStepTimer.stop();
+        pendingErrorMainStep = mainStep;
+        pendingErrorFlashStep = flashStep;
+        pendingErrorRecoveryMode = recoveryMode;
+        operationError.close();
+        operationError.message = message;
+        operationError.retryMode = retryMode;
+        operationError.recoveryStepReached = false;
+        operationError.countdownSeconds = mainStep >= 0 || flashStep >= 0
+            ? 3 : 0;
+        operationError.open();
+        if (operationError.countdownSeconds > 0)
+            recoveryStepTimer.start();
+    }
+    function moveToPendingErrorStep() {
+        if (pendingErrorMainStep >= 0)
+            goToMainStep(pendingErrorMainStep);
+        if (pendingErrorFlashStep >= 0)
+            goToFlashSetupStep(pendingErrorFlashStep);
+
+        if (pendingErrorRecoveryMode === "ai-boot")
+            SerialPortManager.refresh();
+        else if (pendingErrorRecoveryMode === "ai-network")
+            AiNetworkManager.refresh();
+        else if (pendingErrorRecoveryMode === "d3-boot")
+            DeviceManager.refresh();
+        else if (pendingErrorRecoveryMode === "vcp-connection")
+            SerialPortManager.refresh();
+
+        pendingErrorMainStep = -1;
+        pendingErrorFlashStep = -1;
+        pendingErrorRecoveryMode = "";
+        operationError.recoveryStepReached = true;
     }
     property var customImageInfo: ({
             valid: false,
@@ -87,8 +129,7 @@ Window {
             return;
         const info = LocalImageManager.inspectImage(selectedDevice.device_id, fileUrl);
         if (!info.valid) {
-            operationError.message = info.error;
-            operationError.open();
+            showOperationError(info.error, "", -1, -1, "");
             return;
         }
 
@@ -100,6 +141,8 @@ Window {
 
     function goToMainStep(step) {
         const nextStep = Math.max(0, Math.min(4, step));
+        if (nextStep !== 3)
+            reusePreparedFlash = false;
         currentStep = nextStep;
     }
 
@@ -150,6 +193,17 @@ Window {
             return;
         Flasher.resetState();
         goToFlashSetupStep(appWindow.selectedDeviceFlashStepCount);
+
+        if (reusePreparedFlash
+            && preparedDeviceId.toLowerCase() === selectedDevice.device_id.toLowerCase()
+            && preparedWorkDirectory.length > 0
+            && preparedImageFileName.length > 0) {
+            reusePreparedFlash = false;
+            tryStartPreparedFlash();
+            return;
+        }
+
+        reusePreparedFlash = false;
         preparedDeviceId = "";
         preparedWorkDirectory = "";
         preparedImageFileName = "";
@@ -170,11 +224,28 @@ Window {
             return;
         const normalizedDeviceId = preparedDeviceId.toLowerCase();
         if (normalizedDeviceId !== "vcp-g" && !deviceIsConnected(preparedDeviceId)) {
-            goToFlashSetupStep(normalizedDeviceId === "ai-g" ? 1 : (normalizedDeviceId === "d3-g" ? appWindow.d3DetectionStep : 2));
+            handlePreparedDeviceDisconnected(normalizedDeviceId);
             return;
         }
 
         Flasher.startFlashing(preparedDeviceId, preparedWorkDirectory, preparedImageFileName, (preparedDeviceId.toLowerCase() === "ai-g" || preparedDeviceId.toLowerCase() === "vcp-g") ? SerialPortManager.selectedPortNumber : "");
+    }
+
+    function handlePreparedDeviceDisconnected(normalizedDeviceId) {
+        reusePreparedFlash = true;
+        if (normalizedDeviceId === "d3-g") {
+            showOperationError(
+                appWindow.t("d3ConnectionRequired"), "",
+                3, appWindow.d3BootModeStep, "d3-boot");
+        } else if (normalizedDeviceId === "ai-g") {
+            showOperationError(
+                appWindow.t("aiNetworkRequired"), "",
+                3, 1, "ai-network");
+        } else {
+            showOperationError(
+                appWindow.connectionGuideForDevice(normalizedDeviceId),
+                "", 3, 2, "");
+        }
     }
 
     // 보드, 운영체제, 버전 데이터는 data/os-list.json에서만 관리합니다.
@@ -207,9 +278,7 @@ Window {
     readonly property bool selectedDeviceIsVcpG: selectedDevice !== null && selectedDevice.device_id.toLowerCase() === "vcp-g"
     readonly property bool d3DriverStepEnabled: Qt.platform.os === "windows"
     readonly property int d3BootModeStep: d3DriverStepEnabled ? 2 : 1
-    readonly property int d3DetectionStep: d3DriverStepEnabled ? 3 : 2
-    readonly property bool selectedDeviceUsesFourFlashSteps: selectedDeviceIsAiG || (selectedDeviceIsD3G && d3DriverStepEnabled)
-    readonly property int selectedDeviceFlashStepCount: selectedDeviceUsesFourFlashSteps ? 4 : 3
+    readonly property int selectedDeviceFlashStepCount: selectedDeviceIsD3G ? (d3DriverStepEnabled ? 3 : 2) : 3
 
     readonly property var availableOperatingSystems: selectedDevice ? selectedDevice.categories : []
     readonly property var selectedOperatingSystem: customImageMode ? ({
@@ -242,11 +311,7 @@ Window {
     }
     readonly property var stepNames: [appWindow.t("deviceSelect"), appWindow.t("osSelect"), customImageMode ? appWindow.t("imageFileSelect") : appWindow.t("versionSelect"), appWindow.t("flashing"), appWindow.t("complete")]
 
-    property bool darkMode: AppSettings.darkMode
-    onDarkModeChanged: {
-        if (AppSettings.darkMode !== darkMode)
-            AppSettings.darkMode = darkMode;
-    }
+    readonly property bool darkMode: Application.styleHints.colorScheme === Qt.ColorScheme.Dark
     property color canvasColor: darkMode ? "#1F1F1F" : "#FFFFFF"
     property color sidebarColor: darkMode ? "#181818" : "#FFFFFF"
     property color brandColor: darkMode ? "#FFFFFF" : "#1F1F1F"
@@ -325,7 +390,7 @@ Window {
                         onWriteRequested: writeWarning.open()
                     }
 
-                    // [Step 3] 플래싱(Write) 진행 화면
+                    // [Step 3] 플래싱 진행 화면
                     FlashSetupPage {
                         host: appWindow
                     }
@@ -483,6 +548,20 @@ Window {
         host: appWindow
     }
 
+    Timer {
+        id: recoveryStepTimer
+        objectName: "recoveryStepTimer"
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            operationError.countdownSeconds--;
+            if (operationError.countdownSeconds <= 0) {
+                stop();
+                appWindow.moveToPendingErrorStep();
+            }
+        }
+    }
+
     Connections {
         target: PackageManager
 
@@ -494,11 +573,9 @@ Window {
         }
 
         function onPreparationFailed(message) {
-            appWindow.goToMainStep(2);
-            operationError.message = message;
-            operationError.retryMode = PackageManager.canRetry
-                ? "package" : "";
-            operationError.open();
+            appWindow.showOperationError(
+                message, PackageManager.canRetry ? "package" : "",
+                2, -1, "");
         }
     }
 
@@ -510,13 +587,115 @@ Window {
                 appWindow.preparedDeviceId = "";
                 appWindow.preparedWorkDirectory = "";
                 appWindow.preparedImageFileName = "";
+                appWindow.reusePreparedFlash = false;
                 appWindow.goToMainStep(4);
             } else {
-                appWindow.goToMainStep(2);
-                operationError.message = message;
-                operationError.retryMode = "flash";
-                operationError.open();
+                appWindow.showOperationError(
+                    message, "flash", 2, -1, "");
             }
+        }
+
+        function onAiBootModeRequired() {
+            appWindow.reusePreparedFlash = true;
+            appWindow.showOperationError(
+                appWindow.t("aiBootModeRequired"), "",
+                3, 2, "ai-boot");
+        }
+
+        function onAiConnectionRequired() {
+            appWindow.reusePreparedFlash = true;
+            appWindow.showOperationError(
+                appWindow.t("aiBootModeRequired"), "",
+                3, 2, "ai-boot");
+        }
+
+        function onAiUsbConnectionRequired() {
+            appWindow.reusePreparedFlash = true;
+            appWindow.showOperationError(
+                appWindow.t("aiUsbConnectionRequired"), "",
+                3, 2, "ai-boot");
+        }
+
+        function onAiNetworkRequired() {
+            appWindow.reusePreparedFlash = true;
+            appWindow.showOperationError(
+                appWindow.t("aiNetworkRequired"), "",
+                3, 1, "ai-network");
+        }
+
+        function onD3BootModeRequired() {
+            appWindow.reusePreparedFlash = true;
+            appWindow.showOperationError(
+                appWindow.t("d3ConnectionRequired"), "",
+                3, appWindow.d3BootModeStep, "d3-boot");
+        }
+
+        function onD3ConnectionRequired() {
+            appWindow.reusePreparedFlash = true;
+            appWindow.showOperationError(
+                appWindow.t("d3ConnectionRequired"), "",
+                3, appWindow.d3BootModeStep, "d3-boot");
+        }
+
+        function onVcpConnectionRequired() {
+            appWindow.reusePreparedFlash = true;
+            appWindow.showOperationError(
+                appWindow.t("vcpConnectionRequired"), "",
+                3, 1, "vcp-connection");
+        }
+
+        function onVcpFwdnFailed() {
+            appWindow.reusePreparedFlash = true;
+            appWindow.showOperationError(
+                appWindow.t("vcpFwdnFailed"), "",
+                3, 1, "vcp-connection");
+        }
+
+        function onVcpUsbConnectionRequired() {
+            appWindow.reusePreparedFlash = true;
+            appWindow.showOperationError(
+                appWindow.t("vcpUsbConnectionRequired"), "",
+                3, 1, "vcp-connection");
+        }
+    }
+
+    Connections {
+        target: DriverInstaller
+
+        function onInstallationFinished(success, message) {
+            if (!success)
+                appWindow.showOperationError(
+                    message, "", -1, -1, "");
+        }
+    }
+
+    Connections {
+        target: OsCatalog
+
+        function onErrorStringChanged() {
+            if (OsCatalog.errorString.length > 0)
+                appWindow.showOperationError(
+                    OsCatalog.errorString, "", -1, -1, "");
+        }
+    }
+
+    Connections {
+        target: DeviceManager
+
+        function onErrorStringChanged() {
+            if (DeviceManager.errorString.length > 0)
+                appWindow.showOperationError(
+                    DeviceManager.errorString, "", -1, -1, "");
+        }
+    }
+
+    Connections {
+        target: SerialPortManager
+
+        function onErrorStringChanged() {
+            if (SerialPortManager.errorString.length > 0)
+                appWindow.showOperationError(
+                    SerialPortManager.errorString, "", -1, -1, "");
         }
     }
 

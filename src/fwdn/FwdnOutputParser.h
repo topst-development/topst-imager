@@ -16,6 +16,15 @@ public:
     void reset();
     std::optional<int> feed(QString text);
     std::optional<int> finish();
+    static bool indicatesAiBootModeRequired(const QString &text);
+    static bool indicatesAiConnectionRequired(const QString &text);
+    static bool indicatesAiNetworkRequired(const QString &text);
+    static bool indicatesAiUsbConnectionRequired(const QString &text);
+    static bool indicatesD3ConnectionRequired(const QString &text);
+    static bool indicatesD3BootModeRequired(const QString &text);
+    static bool indicatesVcpConnectionRequired(const QString &text);
+    static bool indicatesVcpFwdnFailure(const QString &text);
+    static bool indicatesVcpUsbConnectionRequired(const QString &text);
 
 private:
     std::optional<int> parseProgress(const QString &text);

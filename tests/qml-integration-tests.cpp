@@ -14,6 +14,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QSettings>
+#include <QStyleHints>
 #include <QTemporaryDir>
 #include <QThread>
 
@@ -200,6 +201,16 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     QCOMPARE(window->property("stepNames").toList().value(0).toString(),
              QString::fromUtf8("選擇裝置"));
 
+    window->setProperty("uiLanguage", QStringLiteral("th"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("stepNames").toList().value(0).toString(),
+             QString::fromUtf8("เลือกอุปกรณ์"));
+
+    window->setProperty("uiLanguage", QStringLiteral("de"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("stepNames").toList().value(0).toString(),
+             QString::fromUtf8("Gerät auswählen"));
+
     window->setProperty("uiLanguage", QStringLiteral("ko"));
     QCoreApplication::processEvents();
 
@@ -207,34 +218,43 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     QVERIFY(settings);
     QMetaObject::invokeMethod(settings, "open");
     settle(window);
-    QObject *themeSelectBox = settings->findChild<QObject *>(
-        "settingsThemeSelectBox");
     QObject *languageSelectBox = settings->findChild<QObject *>(
         "settingsLanguageSelectBox");
-    QVERIFY(themeSelectBox);
+    QObject *communityButton = settings->findChild<QObject *>(
+        "settingsCommunityButton");
     QVERIFY(languageSelectBox);
-    QCOMPARE(settings->property("themeOptions").toList().size(), 2);
-    QCOMPARE(settings->property("englishLanguageLabel").toString(),
-             QString::fromUtf8("영어"));
-    QCOMPARE(settings->property("japaneseLanguageLabel").toString(),
-             QString::fromUtf8("일본어"));
-    QCOMPARE(settings->property("chineseLanguageLabel").toString(),
-             QString::fromUtf8("중국어"));
-    QCOMPARE(settings->property("taiwaneseLanguageLabel").toString(),
-             QStringLiteral("TW"));
-    QCOMPARE(settings->property("languageOptions").toList().size(), 5);
-    settings->setProperty("pendingLanguage", QStringLiteral("tw"));
-    settings->setProperty("pendingDarkMode", true);
+    QVERIFY(communityButton);
+    QCOMPARE(communityButton->property("text").toString(),
+             QString::fromUtf8("커뮤니티에서 질문하기  ↗"));
+    QVERIFY(!settings->findChild<QObject *>("settingsThemeSelectBox"));
+    const QVariantList languageOptions =
+        settings->property("languageOptions").toList();
+    QCOMPARE(languageOptions.size(), 7);
+    QCOMPARE(languageOptions.at(0).toMap().value("label").toString(),
+             QString::fromUtf8("한국어"));
+    QCOMPARE(languageOptions.at(1).toMap().value("label").toString(),
+             QStringLiteral("English"));
+    QCOMPARE(languageOptions.at(2).toMap().value("label").toString(),
+             QString::fromUtf8("日本語"));
+    QCOMPARE(languageOptions.at(3).toMap().value("label").toString(),
+             QString::fromUtf8("简体中文"));
+    QCOMPARE(languageOptions.at(4).toMap().value("label").toString(),
+             QString::fromUtf8("繁體中文"));
+    QCOMPARE(languageOptions.at(5).toMap().value("label").toString(),
+             QString::fromUtf8("ไทย"));
+    QCOMPARE(languageOptions.at(6).toMap().value("label").toString(),
+             QStringLiteral("Deutsch"));
+    settings->setProperty("pendingLanguage", QStringLiteral("de"));
     QMetaObject::invokeMethod(settings, "saveChanges");
     QCoreApplication::processEvents();
-    QCOMPARE(window->property("uiLanguage").toString(), QStringLiteral("tw"));
-    QCOMPARE(window->property("darkMode").toBool(), true);
-    QCOMPARE(fixture.settings.language(), QStringLiteral("tw"));
-    QCOMPARE(fixture.settings.darkMode(), true);
+    QCOMPARE(window->property("uiLanguage").toString(), QStringLiteral("de"));
+    QCOMPARE(window->property("darkMode").toBool(),
+             QGuiApplication::styleHints()->colorScheme()
+                 == Qt::ColorScheme::Dark);
+    QCOMPARE(fixture.settings.language(), QStringLiteral("de"));
     {
         AppSettings reloadedSettings;
-        QCOMPARE(reloadedSettings.language(), QStringLiteral("tw"));
-        QCOMPARE(reloadedSettings.darkMode(), true);
+        QCOMPARE(reloadedSettings.language(), QStringLiteral("de"));
     }
 
     QVariant translatedBackendMessage;
@@ -245,7 +265,6 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     QCOMPARE(translatedBackendMessage.toString(),
              QStringLiteral("Flashing succeeded"));
     window->setProperty("uiLanguage", QStringLiteral("ko"));
-    window->setProperty("darkMode", false);
 
     window->setProperty("selectedDeviceIndex", 0);
     QMetaObject::invokeMethod(window, "openCustomImagePage");
@@ -290,14 +309,13 @@ void QmlIntegrationTests::packagedQmlWorkflow()
 
 #ifdef Q_OS_WIN
     QVERIFY(window->property("d3DriverStepEnabled").toBool());
-    QCOMPARE(window->property("selectedDeviceFlashStepCount").toInt(), 4);
+    QCOMPARE(window->property("selectedDeviceFlashStepCount").toInt(), 3);
 #else
     QVERIFY(!window->property("d3DriverStepEnabled").toBool());
-    QCOMPARE(window->property("selectedDeviceFlashStepCount").toInt(), 3);
+    QCOMPARE(window->property("selectedDeviceFlashStepCount").toInt(), 2);
 #endif
 
     const int d3BootModeStep = window->property("d3BootModeStep").toInt();
-    const int d3DetectionStep = window->property("d3DetectionStep").toInt();
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
                               Q_ARG(QVariant, QVariant(1)));
     QCoreApplication::processEvents();
@@ -317,13 +335,9 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     QVERIFY(d3Demo && d3Demo->isVisible());
     QVERIFY(visibleTextContains(window,
         QStringLiteral("Firmware Download Mode 설정")));
-
-    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(d3DetectionStep)));
-    QCoreApplication::processEvents();
-    auto *recognitionContent =
-        window->findChild<QQuickItem *>("recognitionContent");
-    QVERIFY(recognitionContent && recognitionContent->isVisible());
+    auto *d3RecognitionContent =
+        window->findChild<QQuickItem *>("d3RecognitionContent");
+    QVERIFY(d3RecognitionContent && d3RecognitionContent->isVisible());
 
     window->setProperty("selectedDeviceIndex", vcpIndex);
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
@@ -338,11 +352,248 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     QCoreApplication::processEvents();
     auto *aiDemo = window->findChild<QQuickItem *>("aiBootModeDemo");
     QVERIFY(aiDemo && aiDemo->isVisible());
-    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(3)));
-    QCoreApplication::processEvents();
     auto *aiPorts = window->findChild<QQuickItem *>("aiSerialPortBox");
     QVERIFY(aiPorts && aiPorts->isVisible());
+    QCOMPARE(window->property("selectedDeviceFlashStepCount").toInt(), 3);
+
+    QObject *errorDialog = window->findChild<QObject *>(
+        "operationErrorDialog");
+    QVERIFY(errorDialog);
+    QObject *errorConfirmButton = window->findChild<QObject *>(
+        "operationErrorConfirmButton");
+    QVERIFY(errorConfirmButton);
+    QCOMPARE(errorConfirmButton->property("text").toString(),
+             QString::fromUtf8("확인"));
+    QObject *errorRetryButton = window->findChild<QObject *>(
+        "operationErrorRetryButton");
+    QVERIFY(errorRetryButton);
+    QObject *errorChecklist = window->findChild<QObject *>(
+        "operationErrorChecklist");
+    QVERIFY(errorChecklist);
+    QObject *recoveryTimer = window->findChild<QObject *>(
+        "recoveryStepTimer");
+    QVERIFY(recoveryTimer);
+
+    const auto finishRecoveryCountdown = [&]() {
+        QVERIFY(QMetaObject::invokeMethod(recoveryTimer, "stop"));
+        for (int second = 0; second < 3; ++second) {
+            QVERIFY(QMetaObject::invokeMethod(recoveryTimer, "triggered"));
+            QCoreApplication::processEvents();
+        }
+    };
+
+    QVERIFY(QMetaObject::invokeMethod(&fixture.flasher, "aiNetworkRequired"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("currentStep").toInt(), 3);
+    QCOMPARE(window->property("flashSetupStep").toInt(), 2);
+    QVERIFY(window->property("reusePreparedFlash").toBool());
+    QVERIFY(errorDialog->property("visible").toBool());
+    QCOMPARE(errorDialog->property("localizedMessage").toString(),
+             QString::fromUtf8(
+                 "AI-G와 PC 사이의 TCP 연결을 열지 못했습니다.\n"
+                 "1단계에서 이더넷 어댑터와 네트워크 설정을 다시 "
+                 "확인하세요."));
+    QVERIFY(!errorChecklist->property("visible").toBool());
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 3);
+    finishRecoveryCountdown();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 1);
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 0);
+    QVERIFY(errorDialog->property("recoveryStepReached").toBool());
+    QVERIFY(errorDialog->property("visible").toBool());
+    QMetaObject::invokeMethod(errorDialog, "close");
+
+    const QString aiConnectionMessage = QString::fromUtf8(
+        "AI-G 연결 상태를 확인할 수 없습니다.\n\n"
+        "아래 항목을 확인한 후 다시 시도해 주세요.\n\n"
+        "1. 보드 전원 연결 상태\n"
+        "2. 부트 모드 진입 상태\n"
+        "3. AI-G COM 포트 선택 상태");
+    QVERIFY(QMetaObject::invokeMethod(&fixture.flasher, "aiBootModeRequired"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 1);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QCOMPARE(errorDialog->property("localizedMessage").toString(),
+             aiConnectionMessage);
+    QVERIFY(errorChecklist->property("visible").toBool());
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 3);
+    finishRecoveryCountdown();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 2);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QMetaObject::invokeMethod(errorDialog, "close");
+
+    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
+                              Q_ARG(QVariant, QVariant(3)));
+    QVERIFY(QMetaObject::invokeMethod(
+        &fixture.flasher, "aiConnectionRequired"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QVERIFY(!errorRetryButton->property("visible").toBool());
+    QCOMPARE(errorDialog->property("localizedMessage").toString(),
+             aiConnectionMessage);
+    QVERIFY(errorChecklist->property("visible").toBool());
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 3);
+    finishRecoveryCountdown();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 2);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QMetaObject::invokeMethod(errorDialog, "close");
+
+    const QString aiUsbConnectionMessage = QString::fromUtf8(
+        "AI-G 연결 상태를 확인할 수 없습니다.\n\n"
+        "아래 항목을 확인한 후 다시 시도해 주세요.\n\n"
+        "1. 보드 전원 연결 상태\n"
+        "2. FWDN용 USB Type-C 케이블 연결 상태\n"
+        "3. 부트 모드 진입 상태\n"
+        "4. AI-G COM 포트 선택 상태");
+    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
+                              Q_ARG(QVariant, QVariant(3)));
+    QVERIFY(QMetaObject::invokeMethod(
+        &fixture.flasher, "aiUsbConnectionRequired"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QVERIFY(!errorRetryButton->property("visible").toBool());
+    QCOMPARE(errorDialog->property("localizedMessage").toString(),
+             aiUsbConnectionMessage);
+    QVERIFY(errorChecklist->property("visible").toBool());
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 3);
+    finishRecoveryCountdown();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 2);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QMetaObject::invokeMethod(errorDialog, "close");
+
+    window->setProperty("selectedDeviceIndex", vcpIndex);
+    const QString vcpConnectionMessage = QString::fromUtf8(
+        "VCP-G 연결 상태를 확인할 수 없습니다.\n\n"
+        "아래 항목을 확인한 후 다시 시도해 주세요.\n\n"
+        "1. 보드 전원 연결 상태\n"
+        "2. 보드 연결 상태\n"
+        "3. 부트 모드 진입 상태\n"
+        "4. VCP-G COM 포트 선택 상태");
+    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
+                              Q_ARG(QVariant, QVariant(3)));
+    QVERIFY(QMetaObject::invokeMethod(
+        &fixture.flasher, "vcpConnectionRequired"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QVERIFY(!errorRetryButton->property("visible").toBool());
+    QCOMPARE(errorDialog->property("localizedMessage").toString(),
+             vcpConnectionMessage);
+    QVERIFY(errorChecklist->property("visible").toBool());
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 3);
+    finishRecoveryCountdown();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 1);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QMetaObject::invokeMethod(errorDialog, "close");
+
+    const QString vcpFwdnFailedMessage = QString::fromUtf8(
+        "VCP-G FWDN에 실패했습니다.\n\n"
+        "연결 상태를 확인한 후 처음부터 다시 진행해 주세요.\n\n"
+        "1. 보드 전원 연결 상태\n"
+        "2. 보드 연결 상태\n"
+        "3. 부트 모드 진입 상태\n"
+        "4. VCP-G COM 포트 선택 상태");
+    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
+                              Q_ARG(QVariant, QVariant(3)));
+    QVERIFY(QMetaObject::invokeMethod(&fixture.flasher, "vcpFwdnFailed"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QVERIFY(!errorRetryButton->property("visible").toBool());
+    QCOMPARE(errorDialog->property("localizedMessage").toString(),
+             vcpFwdnFailedMessage);
+    QVERIFY(errorChecklist->property("visible").toBool());
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 3);
+    finishRecoveryCountdown();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 1);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QMetaObject::invokeMethod(errorDialog, "close");
+
+    const QString vcpUsbConnectionMessage = QString::fromUtf8(
+        "VCP-G 연결 상태를 확인할 수 없습니다.\n\n"
+        "아래 항목을 확인한 후 다시 시도해 주세요.\n\n"
+        "1. FWDN용 USB Type-C 케이블 연결 상태");
+    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
+                              Q_ARG(QVariant, QVariant(3)));
+    QVERIFY(QMetaObject::invokeMethod(
+        &fixture.flasher, "vcpUsbConnectionRequired"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QVERIFY(!errorRetryButton->property("visible").toBool());
+    QCOMPARE(errorDialog->property("localizedMessage").toString(),
+             vcpUsbConnectionMessage);
+    QVERIFY(errorChecklist->property("visible").toBool());
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 3);
+    finishRecoveryCountdown();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 1);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QMetaObject::invokeMethod(errorDialog, "close");
+
+    window->setProperty("selectedDeviceIndex", d3Index);
+    const QString d3ConnectionMessage = QString::fromUtf8(
+        "D3-G 연결 상태를 확인할 수 없습니다.\n\n"
+        "아래 항목을 확인한 후 다시 시도해 주세요.\n\n"
+        "1. 보드 전원 연결 상태\n"
+        "2. FWDN용 USB Type-C 케이블 연결 상태\n"
+        "3. 부트 모드 진입 상태");
+    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
+                              Q_ARG(QVariant, QVariant(3)));
+    QVERIFY(QMetaObject::invokeMethod(&fixture.flasher, "d3BootModeRequired"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QVERIFY(!errorRetryButton->property("visible").toBool());
+    QCOMPARE(errorDialog->property("localizedMessage").toString(),
+             d3ConnectionMessage);
+    QVERIFY(errorChecklist->property("visible").toBool());
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 3);
+    finishRecoveryCountdown();
+    QCOMPARE(window->property("flashSetupStep").toInt(), d3BootModeStep);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QMetaObject::invokeMethod(errorDialog, "close");
+
+    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
+                              Q_ARG(QVariant, QVariant(3)));
+    QVERIFY(QMetaObject::invokeMethod(
+        &fixture.flasher, "d3ConnectionRequired"));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QVERIFY(!errorRetryButton->property("visible").toBool());
+    QCOMPARE(errorDialog->property("localizedMessage").toString(),
+             d3ConnectionMessage);
+    QVERIFY(errorChecklist->property("visible").toBool());
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 3);
+    finishRecoveryCountdown();
+    QCOMPARE(window->property("flashSetupStep").toInt(), d3BootModeStep);
+    QVERIFY(errorDialog->property("visible").toBool());
+    QMetaObject::invokeMethod(errorDialog, "close");
+
+    // When D3-G leaves USB boot mode while its package is downloading or
+    // extracting, packageReady must show the error before changing steps.
+    // The prepared package remains reusable, so recovery does not download it
+    // again.
+    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
+                              Q_ARG(QVariant, QVariant(3)));
+    window->setProperty("reusePreparedFlash", false);
+    QVERIFY(QMetaObject::invokeMethod(
+        window, "handlePreparedDeviceDisconnected",
+        Q_ARG(QVariant, QVariant(QStringLiteral("d3-g")))));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QVERIFY(window->property("reusePreparedFlash").toBool());
+    QVERIFY(errorDialog->property("visible").toBool());
+    QCOMPARE(errorDialog->property("localizedMessage").toString(),
+             d3ConnectionMessage);
+    QVERIFY(errorChecklist->property("visible").toBool());
+    QCOMPARE(errorDialog->property("countdownSeconds").toInt(), 3);
+    finishRecoveryCountdown();
+    QCOMPARE(window->property("flashSetupStep").toInt(), d3BootModeStep);
+    QVERIFY(errorDialog->property("recoveryStepReached").toBool());
+    QVERIFY(errorDialog->property("visible").toBool());
+    QMetaObject::invokeMethod(errorDialog, "close");
 }
 
 void QmlIntegrationTests::liveQmlLoads()

@@ -2,6 +2,86 @@
 
 #include <QRegularExpression>
 
+bool FwdnOutputParser::indicatesAiBootModeRequired(const QString &text)
+{
+    static const QRegularExpression expression(
+        QStringLiteral(
+            R"(Waiting\s+for\s+SYNC\s+Response\s*\(\s*2\s*\))"),
+        QRegularExpression::CaseInsensitiveOption);
+    return expression.match(text).hasMatch();
+}
+
+bool FwdnOutputParser::indicatesAiNetworkRequired(const QString &text)
+{
+    static const QRegularExpression expression(
+        QStringLiteral(R"(TCP\s+Socket\s+Open\s+Fail)"),
+        QRegularExpression::CaseInsensitiveOption);
+    return expression.match(text).hasMatch();
+}
+
+bool FwdnOutputParser::indicatesAiConnectionRequired(const QString &text)
+{
+    static const QRegularExpression expression(
+        QStringLiteral(
+            R"((TCP\s+recv\s*\(\s*\)\s+error)|(\[TCP\]\s*Failed\s+recv\s+data))"),
+        QRegularExpression::CaseInsensitiveOption);
+    return expression.match(text).hasMatch();
+}
+
+bool FwdnOutputParser::indicatesAiUsbConnectionRequired(const QString &text)
+{
+    static const QRegularExpression expression(
+        QStringLiteral(
+            R"(Failed\s+(?:to\s+)?open\s+(?:USB\s+)?Port)"),
+        QRegularExpression::CaseInsensitiveOption);
+    return expression.match(text).hasMatch();
+}
+
+bool FwdnOutputParser::indicatesD3BootModeRequired(const QString &text)
+{
+    static const QRegularExpression expression(
+        QStringLiteral(
+            R"((Failed\s+to\s+open\s+USB\s+Port)|(Please\s+re-connect\s+or\s+reboot\s+the\s+device)|(FWDN\s+Firmware\s+must\s+be\s+loaded)|(Please\s+check\s+--fwdn\s+option)|(You\s+need\s+to\s+check\s+mandatory\s+files))"),
+        QRegularExpression::CaseInsensitiveOption);
+    return expression.match(text).hasMatch();
+}
+
+bool FwdnOutputParser::indicatesD3ConnectionRequired(const QString &text)
+{
+    static const QRegularExpression expression(
+        QStringLiteral(
+            R"((\[main\s*:\s*\d+\]\s*Failed\s+write\s+command)|(\[main\s*:\s*\d+\]\s*Failed\s+FWDN))"),
+        QRegularExpression::CaseInsensitiveOption);
+    return expression.match(text).hasMatch();
+}
+
+bool FwdnOutputParser::indicatesVcpConnectionRequired(const QString &text)
+{
+    static const QRegularExpression expression(
+        QStringLiteral(
+            R"(Please\s+reset\s+target\s+board\s+and\s+retry\s+fwdn)"),
+        QRegularExpression::CaseInsensitiveOption);
+    return expression.match(text).hasMatch();
+}
+
+bool FwdnOutputParser::indicatesVcpFwdnFailure(const QString &text)
+{
+    static const QRegularExpression expression(
+        QStringLiteral(
+            R"((Failed\s+to\s+write\s+in\s+eFlash)|(\[main\s*:\s*140\]\s*Failed\s+FWDN))"),
+        QRegularExpression::CaseInsensitiveOption);
+    return expression.match(text).hasMatch();
+}
+
+bool FwdnOutputParser::indicatesVcpUsbConnectionRequired(
+    const QString &text)
+{
+    static const QRegularExpression errorCodeExpression(
+        QStringLiteral(R"(GetLastError\s*:\s*22)"),
+        QRegularExpression::CaseInsensitiveOption);
+    return errorCodeExpression.match(text).hasMatch();
+}
+
 void FwdnOutputParser::begin(Mode mode, qint64 imageSize)
 {
     reset();

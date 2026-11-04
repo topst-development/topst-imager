@@ -38,6 +38,15 @@ signals:
     void busyChanged();
     void flashingFinished(bool success, const QString &message);
     void flashingCanceled();
+    void aiBootModeRequired();
+    void aiConnectionRequired();
+    void aiNetworkRequired();
+    void aiUsbConnectionRequired();
+    void d3ConnectionRequired();
+    void d3BootModeRequired();
+    void vcpConnectionRequired();
+    void vcpFwdnFailed();
+    void vcpUsbConnectionRequired();
 
 private slots:
     void onProcessStarted();
@@ -84,6 +93,8 @@ private:
     int m_totalSteps;
     int m_currentStep;
     bool m_currentCommandWritesImage = false;
+    bool m_currentDeviceIsAiG = false;
+    bool m_currentDeviceIsD3G = false;
     bool m_currentDeviceIsVcpG = false;
     bool m_vcpPortNumberSent = false;
     bool m_busy = false;
