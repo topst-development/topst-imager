@@ -158,7 +158,7 @@ private slots:
 void QmlIntegrationTests::initTestCase()
 {
     QCoreApplication::setApplicationName(QStringLiteral("TOPST Imager Tests"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("1.0.0"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("0.1.0"));
     QCoreApplication::setOrganizationName(QStringLiteral("Telechips"));
     QSettings().clear();
     QImageReader::setAllocationLimit(384);
@@ -178,7 +178,7 @@ void QmlIntegrationTests::packagedQmlWorkflow()
 
     QCOMPARE(window->width(), 910);
     QCOMPARE(window->height(), 610);
-    QCOMPARE(window->title(), QStringLiteral("TOPST Imager v1.0.0"));
+    QCOMPARE(window->title(), QStringLiteral("TOPST Imager v0.1.0"));
 
     window->setProperty("uiLanguage", QStringLiteral("en"));
     QCoreApplication::processEvents();

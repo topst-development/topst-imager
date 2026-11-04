@@ -5,7 +5,7 @@ images and firmware to TOPST boards on Windows and Linux. You can download the
 official release images, or select your own FAI or ROM file by browsing or
 dragging it into the window.
 
-The current application version is **1.0.0**. The Windows executable is named
+The current application version is **0.1.0**. The Windows executable is named
 `TOPST Imager.exe`; the Linux binary is named `topst-imager`.
 
 ## Supported boards
@@ -52,7 +52,7 @@ page you can choose whether to create a desktop shortcut. When setup finishes,
 the **Launch TOPST Imager** check box on the last page starts the app
 immediately. The executable in the installation folder is `TOPST Imager.exe`,
 and the window title shows the current version, for example
-`TOPST Imager v1.0.0`.
+`TOPST Imager v0.1.0`.
 
 The app opens at 910×610 and cannot be resized smaller. All supported languages
 use the same screen layout.
