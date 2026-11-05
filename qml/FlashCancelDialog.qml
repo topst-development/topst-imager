@@ -105,6 +105,7 @@ Dialog {
     onAccepted: {
         PackageManager.cancel();
         Flasher.cancelFlashing();
+        SerialPortManager.releaseTemporaryAccess();
         host.preparedDeviceId = "";
         host.preparedWorkDirectory = "";
         host.preparedImageFileName = "";

@@ -125,6 +125,16 @@ int main(int argc, char *argv[])
     QObject::connect(
         &fwdnManager, &FwdnManager::flashingCanceled,
         &packageManager, &PackageManager::cleanupPreparedPackage);
+    QObject::connect(
+        &fwdnManager, &FwdnManager::flashingFinished,
+        &serialPortManager,
+        [&serialPortManager](bool, const QString &) {
+            serialPortManager.releaseTemporaryAccess();
+        });
+    QObject::connect(
+        &fwdnManager, &FwdnManager::flashingCanceled,
+        &serialPortManager,
+        &SerialPortManager::releaseTemporaryAccess);
 #ifdef TOPST_ENABLE_DEVELOPER_OPTIONS
     if (catalogUrlOption >= 0
         && catalogUrlOption + 1 < arguments.size()) {

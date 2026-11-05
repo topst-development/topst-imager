@@ -130,7 +130,7 @@ automatically at configure time:
 | Serial port passed to FWDN | COM number, for example `7` | Device node, for example `/dev/ttyUSB0` |
 | FWDN executables | `tools/fwdn_*/fwdn_*.exe` plus `VtcUsbPort.dll` | `tools/fwdn_*/fwdn_*` (no extension) |
 | Package extraction | `tar.exe` (bsdtar, built into Windows) | `bsdtar` or `unzip` |
-| VTC USB driver | Bundled installer (UAC prompt) | Not needed; use a udev rule |
+| VTC USB driver | Bundled installer (UAC prompt) | Not needed; the app grants temporary serial access |
 | AI-G console capture | `TopstFwdnPty.exe` (ConPTY helper) | Not built; FWDN runs directly |
 | Output binary | `TOPST Imager.exe` | `topst-imager` |
 
@@ -181,7 +181,7 @@ or the Kitware APT repository). Ubuntu 24.04 ships CMake 3.28.
 1. Install the build dependencies (Debian/Ubuntu names):
 
    ```bash
-   sudo apt-get install build-essential cmake ninja-build unzip \
+   sudo apt-get install build-essential cmake ninja-build unzip acl policykit-1 \
        libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
        libfontconfig1-dev libfreetype6-dev libdbus-1-3 libegl1
    ```
@@ -243,15 +243,15 @@ image or start flashing.
 
 #### Linux device permissions
 
-The application needs read/write access to the board's USB and serial devices
-without running as root:
+The application and FWDN always run as the signed-in user. AI-G and VCP-G
+appear as `/dev/ttyUSB*` or `/dev/ttyACM*`. In flashing step 2, select the COM
+device and choose **Grant Temporary Access**. The app uses the root-owned
+`pkexec` and `setfacl` system executables to add read/write ACL access only for
+the signed-in user. It removes that ACL after FWDN succeeds, fails or is
+canceled. Disconnecting the board also removes the device node and its ACL.
 
-- Serial boards (AI-G and VCP-G) appear as `/dev/ttyUSB*` or `/dev/ttyACM*`.
-  Add your user to the group that owns them (usually `dialout`), then log in again:
-
-  ```bash
-  sudo usermod -aG dialout "$USER"
-  ```
+This flow requires the `policykit-1` and `acl` packages. Do not run TOPST
+Imager or an FWDN executable with `sudo`.
 
 - D3-G is accessed over USB in FWDN mode. Find its IDs with `lsusb` while the
   board is in Firmware Download Mode, then add a udev rule such as

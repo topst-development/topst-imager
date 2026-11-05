@@ -227,6 +227,16 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     QCOMPARE(communityButton->property("text").toString(),
              QString::fromUtf8("커뮤니티에서 질문하기  ↗"));
     QVERIFY(!settings->findChild<QObject *>("settingsThemeSelectBox"));
+    QObject *aiPermissionButton = window->findChild<QObject *>(
+        "aiPermissionButton");
+    QObject *vcpPermissionButton = window->findChild<QObject *>(
+        "vcpPermissionButton");
+    QVERIFY(aiPermissionButton);
+    QVERIFY(vcpPermissionButton);
+    QCOMPARE(aiPermissionButton->property("text").toString(),
+             QString::fromUtf8("임시 권한 설정"));
+    QCOMPARE(vcpPermissionButton->property("text").toString(),
+             QString::fromUtf8("임시 권한 설정"));
     const QVariantList languageOptions =
         settings->property("languageOptions").toList();
     QCOMPARE(languageOptions.size(), 7);

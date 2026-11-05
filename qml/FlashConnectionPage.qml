@@ -301,6 +301,8 @@ Item {
                     model: SerialPortManager.ports
                     textRole: "label"
                     currentIndex: SerialPortManager.selectedPortPosition
+                    enabled: !SerialPortManager.temporaryAccessActive
+                        && !SerialPortManager.permissionOperationBusy
                     displayText: currentIndex >= 0 ? currentText : host.t("selectUsbCom")
                     contentItem: Text {
                         text: vcpSerialPortBox.displayText
@@ -317,6 +319,7 @@ Item {
                 SecondaryActionButton {
                     theme: host
                     text: host.t("refresh")
+                    enabled: !SerialPortManager.permissionOperationBusy
                     Layout.preferredWidth: 88
                     Layout.preferredHeight: 34
                     onClicked: SerialPortManager.refresh()
@@ -342,11 +345,47 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
             }
 
+            ColumnLayout {
+                visible: SerialPortManager.permissionSetupSupported
+                    && !SerialPortManager.selectedPortAccessible
+                Layout.fillWidth: true
+                spacing: 6
+
+                Text {
+                    visible: SerialPortManager.selectedPortNumber.length > 0
+                    text: host.t("linuxPermissionRequired").replace(
+                        "%1", SerialPortManager.selectedPortNumber)
+                    color: host.dangerColor
+                    font.pixelSize: 11
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                }
+
+                SecondaryActionButton {
+                    theme: host
+                    objectName: "vcpPermissionButton"
+                    text: SerialPortManager.permissionOperationBusy
+                        ? host.t("permissionConfiguring")
+                        : host.t("configurePermissions")
+                    enabled: SerialPortManager.selectedPortNumber.length > 0
+                        && !SerialPortManager.permissionOperationBusy
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 170
+                    Layout.preferredHeight: 34
+                    onClicked: SerialPortManager.grantSelectedPortAccess()
+                }
+            }
+
             PrimaryActionButton {
                 theme: host
                 objectName: "vcpComFlashButton"
                 text: host.t("startFlash")
+                visible: !SerialPortManager.permissionSetupSupported
+                    || SerialPortManager.selectedPortAccessible
                 enabled: SerialPortManager.selectedPortNumber.length > 0
+                    && (!SerialPortManager.permissionSetupSupported
+                        || SerialPortManager.selectedPortAccessible)
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: 130
                 Layout.preferredHeight: 34
@@ -494,6 +533,8 @@ Item {
                             model: SerialPortManager.ports
                             textRole: "label"
                             currentIndex: SerialPortManager.selectedPortPosition
+                            enabled: !SerialPortManager.temporaryAccessActive
+                                && !SerialPortManager.permissionOperationBusy
                             displayText: currentIndex >= 0 ? currentText : host.t("selectUsbCom")
                             contentItem: Text {
                                 text: aiSerialPortBox.displayText
@@ -509,6 +550,7 @@ Item {
                         SecondaryActionButton {
                             theme: host
                             text: host.t("refresh")
+                            enabled: !SerialPortManager.permissionOperationBusy
                             Layout.preferredWidth: 88
                             Layout.preferredHeight: 34
                             onClicked: SerialPortManager.refresh()
@@ -540,12 +582,51 @@ Item {
                         theme: host
                         objectName: "aiStepActionButton"
                         text: host.t("startFlash")
-                        enabled: host.simulatedAiGConnected || (AiNetworkManager.networkConfigured && SerialPortManager.selectedPortNumber.length > 0)
+                        visible: host.simulatedAiGConnected
+                            || !SerialPortManager.permissionSetupSupported
+                            || SerialPortManager.selectedPortAccessible
+                        enabled: host.simulatedAiGConnected
+                            || (AiNetworkManager.networkConfigured
+                                && SerialPortManager.selectedPortNumber.length > 0
+                                && (!SerialPortManager.permissionSetupSupported
+                                    || SerialPortManager.selectedPortAccessible))
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredWidth: 130
                         Layout.preferredHeight: 34
                         onClicked: host.beginFlashPipeline()
                     }
+                }
+            }
+
+            ColumnLayout {
+                visible: SerialPortManager.permissionSetupSupported
+                    && !SerialPortManager.selectedPortAccessible
+                Layout.fillWidth: true
+                spacing: 6
+
+                Text {
+                    visible: SerialPortManager.selectedPortNumber.length > 0
+                    text: host.t("linuxPermissionRequired").replace(
+                        "%1", SerialPortManager.selectedPortNumber)
+                    color: host.dangerColor
+                    font.pixelSize: 11
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                }
+
+                SecondaryActionButton {
+                    theme: host
+                    objectName: "aiPermissionButton"
+                    text: SerialPortManager.permissionOperationBusy
+                        ? host.t("permissionConfiguring")
+                        : host.t("configurePermissions")
+                    enabled: SerialPortManager.selectedPortNumber.length > 0
+                        && !SerialPortManager.permissionOperationBusy
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 170
+                    Layout.preferredHeight: 34
+                    onClicked: SerialPortManager.grantSelectedPortAccess()
                 }
             }
 

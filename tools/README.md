@@ -56,5 +56,8 @@ arm64 is not supported.
     tools/fwdn_vcp/fwdn_vcp
 
 On Linux, the `--port` value for AI-G and VCP-G is the device node, for example
-`/dev/ttyUSB0`, instead of a COM number. For build instructions, see
+`/dev/ttyUSB0`, instead of a COM number. Before FWDN starts, the app uses
+`pkexec setfacl` to grant the signed-in user temporary read/write access to the
+selected node. The ACL is revoked after FWDN succeeds, fails or is canceled;
+no persistent serial udev rule is installed. For build instructions, see
 "Building from source" in the top-level `README.md`.

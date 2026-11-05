@@ -141,6 +141,8 @@ Window {
 
     function goToMainStep(step) {
         const nextStep = Math.max(0, Math.min(4, step));
+        if (currentStep === 3 && nextStep !== 3)
+            SerialPortManager.releaseTemporaryAccess();
         if (nextStep !== 3)
             reusePreparedFlash = false;
         currentStep = nextStep;
@@ -191,6 +193,11 @@ Window {
     function beginFlashPipeline() {
         if (!selectedDevice || !selectedVersion || (!appWindow.selectedDeviceIsVcpG && !deviceIsConnected(selectedDevice.device_id)))
             return;
+        if ((appWindow.selectedDeviceIsAiG || appWindow.selectedDeviceIsVcpG)
+            && SerialPortManager.permissionSetupSupported
+            && !SerialPortManager.selectedPortAccessible) {
+            return;
+        }
         Flasher.resetState();
         goToFlashSetupStep(appWindow.selectedDeviceFlashStepCount);
 
@@ -573,6 +580,7 @@ Window {
         }
 
         function onPreparationFailed(message) {
+            SerialPortManager.releaseTemporaryAccess();
             appWindow.showOperationError(
                 message, PackageManager.canRetry ? "package" : "",
                 2, -1, "");
@@ -590,8 +598,16 @@ Window {
                 appWindow.reusePreparedFlash = false;
                 appWindow.goToMainStep(4);
             } else {
+                const needsTemporarySerialAccess =
+                    SerialPortManager.permissionSetupSupported
+                    && (appWindow.selectedDeviceIsAiG
+                        || appWindow.selectedDeviceIsVcpG);
                 appWindow.showOperationError(
-                    message, "flash", 2, -1, "");
+                    message,
+                    needsTemporarySerialAccess ? "" : "flash",
+                    needsTemporarySerialAccess ? 3 : 2,
+                    needsTemporarySerialAccess ? 2 : -1,
+                    "");
             }
         }
 
@@ -691,6 +707,17 @@ Window {
 
     Connections {
         target: SerialPortManager
+
+        function onAccessOperationFinished(operation, success, details) {
+            if (success)
+                return;
+            let title = operation === "release"
+                ? appWindow.t("linuxPermissionReleaseFailed")
+                : appWindow.t("linuxPermissionSetupFailed");
+            if (details && details.length > 0)
+                title += "\n\n" + details;
+            appWindow.showOperationError(title, "", -1, -1, "");
+        }
 
         function onErrorStringChanged() {
             if (SerialPortManager.errorString.length > 0)
