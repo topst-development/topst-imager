@@ -12,6 +12,9 @@
       ],
       "platforms": {
         "linux": {
+          "hardware_ids": [
+            "VID_140E&PID_B201"
+          ],
           "display_name_patterns": [
             "*Telechips*"
           ]
