@@ -32,10 +32,6 @@ Window {
     property string pendingErrorRecoveryMode: ""
     property bool customImageMode: false
     property string uiLanguage: AppSettings.language
-    onUiLanguageChanged: {
-        if (AppSettings.language !== uiLanguage)
-            AppSettings.language = uiLanguage;
-    }
     function t(key) {
         return Translations.text(uiLanguage, key)
     }

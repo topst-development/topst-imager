@@ -89,7 +89,9 @@ Rectangle {
         } // 빈 공간 밀어내기
 
         Button {
+            id: settingsButton
             objectName: "settingsButton"
+            hoverEnabled: true
             HoverHandler {
                 enabled: parent.enabled
                 cursorShape: Qt.PointingHandCursor
@@ -101,14 +103,26 @@ Rectangle {
             Layout.preferredHeight: 30
             implicitWidth: 0
             background: Rectangle {
-                color: host.cardColor
-                border.color: host.borderColor
+                color: settingsButton.down
+                    ? host.inactiveColor
+                    : (settingsButton.hovered
+                       ? (host.darkMode ? "#333337" : "#F3F3F3")
+                       : host.cardColor)
+                border.color: settingsButton.hovered
+                    ? host.activeColor : host.borderColor
                 border.width: 1
                 radius: 5
+                Behavior on color {
+                    ColorAnimation { duration: 120 }
+                }
+                Behavior on border.color {
+                    ColorAnimation { duration: 120 }
+                }
             }
             contentItem: Text {
                 text: parent.text
-                color: host.titleColor
+                color: settingsButton.hovered
+                    ? host.activeColor : host.titleColor
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter

@@ -33,14 +33,8 @@ Item {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
         }
-        Text {
-            text: host.t("driverDonePrompt")
-            color: host.mutedColor
-            font.pixelSize: 12
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-        }
         SecondaryActionButton {
+            objectName: "driverInstallButton"
             theme: host
             text: DriverInstaller.busy ? host.t("driverInstalling") : host.t("installDriver")
             enabled: DriverInstaller.available && !DriverInstaller.busy
@@ -48,6 +42,14 @@ Item {
             Layout.preferredWidth: 190
             Layout.preferredHeight: 40
             onClicked: DriverInstaller.installVtcDriver()
+        }
+        Text {
+            objectName: "driverDonePromptText"
+            text: host.t("driverDonePrompt")
+            color: host.mutedColor
+            font.pixelSize: 12
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
         }
         Text {
             visible: DriverInstaller.statusMessage.length > 0
@@ -60,6 +62,7 @@ Item {
         }
         PrimaryActionButton {
             id: driverInstallCompleteButton
+            objectName: "driverInstallCompleteButton"
             theme: host
             text: host.t("driverComplete")
             Layout.alignment: Qt.AlignHCenter

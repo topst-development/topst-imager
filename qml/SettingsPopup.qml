@@ -10,6 +10,8 @@ Popup {
     required property var host
     objectName: "settingsPopup"
     property string pendingLanguage: host.uiLanguage
+    property string originalLanguage: host.uiLanguage
+    property bool languageSaved: false
     readonly property var languageOptions: [
         { value: "ko", label: "한국어" },
         { value: "en", label: "English" },
@@ -27,10 +29,18 @@ Popup {
         return 0;
     }
     function discardChanges() {
+        pendingLanguage = originalLanguage;
+        host.uiLanguage = originalLanguage;
         close();
+    }
+    function previewLanguage(languageCode) {
+        pendingLanguage = languageCode;
+        host.uiLanguage = languageCode;
     }
     function saveChanges() {
         host.uiLanguage = pendingLanguage;
+        AppSettings.language = pendingLanguage;
+        languageSaved = true;
         close();
     }
     anchors.centerIn: Overlay.overlay
@@ -41,7 +51,15 @@ Popup {
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     onAboutToShow: {
+        originalLanguage = host.uiLanguage;
         pendingLanguage = host.uiLanguage;
+        languageSaved = false;
+    }
+    onAboutToHide: {
+        if (!languageSaved) {
+            pendingLanguage = originalLanguage;
+            host.uiLanguage = originalLanguage;
+        }
     }
 
     background: Rectangle {
@@ -76,7 +94,8 @@ Popup {
             Layout.fillWidth: true
             Layout.preferredHeight: 40
             onActivated: function (index) {
-                settingsPopup.pendingLanguage = settingsPopup.languageOptions[index].value;
+                settingsPopup.previewLanguage(
+                    settingsPopup.languageOptions[index].value);
             }
         }
 

@@ -218,7 +218,10 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     QCoreApplication::processEvents();
 
     QObject *settings = window->findChild<QObject *>("settingsPopup");
+    QObject *settingsButton = window->findChild<QObject *>("settingsButton");
     QVERIFY(settings);
+    QVERIFY(settingsButton);
+    QVERIFY(settingsButton->property("hoverEnabled").toBool());
     QMetaObject::invokeMethod(settings, "open");
     settle(window);
     QObject *languageSelectBox = settings->findChild<QObject *>(
@@ -262,7 +265,23 @@ void QmlIntegrationTests::packagedQmlWorkflow()
              QString::fromUtf8("ไทย"));
     QCOMPARE(languageOptions.at(6).toMap().value("label").toString(),
              QStringLiteral("Deutsch"));
-    settings->setProperty("pendingLanguage", QStringLiteral("de"));
+    QVERIFY(QMetaObject::invokeMethod(
+        settings, "previewLanguage",
+        Q_ARG(QVariant, QVariant(QStringLiteral("de")))));
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("uiLanguage").toString(), QStringLiteral("de"));
+    QCOMPARE(fixture.settings.language(), QStringLiteral("ko"));
+    QMetaObject::invokeMethod(settings, "discardChanges");
+    QCoreApplication::processEvents();
+    QCOMPARE(window->property("uiLanguage").toString(), QStringLiteral("ko"));
+    QCOMPARE(fixture.settings.language(), QStringLiteral("ko"));
+
+    QMetaObject::invokeMethod(settings, "open");
+    settle(window);
+    QVERIFY(QMetaObject::invokeMethod(
+        settings, "previewLanguage",
+        Q_ARG(QVariant, QVariant(QStringLiteral("de")))));
+    QCoreApplication::processEvents();
     QMetaObject::invokeMethod(settings, "saveChanges");
     QCoreApplication::processEvents();
     QCOMPARE(window->property("uiLanguage").toString(), QStringLiteral("de"));
@@ -380,6 +399,17 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     auto *driverContent =
         window->findChild<QQuickItem *>("driverPreparationContent");
     QVERIFY(driverContent);
+    auto *driverInstallButton =
+        window->findChild<QQuickItem *>("driverInstallButton");
+    auto *driverDonePromptText =
+        window->findChild<QQuickItem *>("driverDonePromptText");
+    auto *driverInstallCompleteButton =
+        window->findChild<QQuickItem *>("driverInstallCompleteButton");
+    QVERIFY(driverInstallButton);
+    QVERIFY(driverDonePromptText);
+    QVERIFY(driverInstallCompleteButton);
+    QVERIFY(driverInstallButton->y() < driverDonePromptText->y());
+    QVERIFY(driverDonePromptText->y() < driverInstallCompleteButton->y());
 #ifdef Q_OS_WIN
     QVERIFY(driverContent->isVisible());
 #else
