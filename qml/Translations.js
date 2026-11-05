@@ -60,6 +60,14 @@ const koText = ({
             driverStep: "1단계: 드라이버 설치 안내",
             driverDonePrompt: "드라이버 설치가 완료되면 아래 버튼을 누르세요.",
             driverInstalling: "설치 프로그램 실행 중...",
+            driverInstallStarting: "VTC 드라이버 설치 프로그램을 시작하는 중입니다...",
+            driverInstallCanceled: "드라이버 설치 관리자 권한 요청을 취소했습니다.",
+            driverInstallCompleted: "VTC 드라이버 설치가 완료되었습니다.",
+            driverInstallerExited: "VTC 드라이버 설치 프로그램이 종료되었습니다. 종료 코드: ",
+            driverInstallerMissing: "VTC 드라이버 설치 파일을 찾을 수 없습니다: ",
+            driverInstallerRunFailed: "VTC 드라이버 설치 프로그램을 실행할 수 없습니다. Windows 오류: ",
+            driverInstallerStatusUnknown: "드라이버 설치 프로그램의 실행 상태를 확인할 수 없습니다.",
+            driverInstallerStarted: "VTC 드라이버 설치 프로그램이 실행되었습니다.",
             installDriver: "드라이버 설치",
             driverComplete: "드라이버 설치 완료",
             firmwareModeStep: "1단계: Firmware Download Mode 설정",
@@ -200,6 +208,14 @@ const enText = ({
             driverStep: "Step 1: Install Driver",
             driverDonePrompt: "Click the button below after the driver installation is complete.",
             driverInstalling: "Starting installer...",
+            driverInstallStarting: "Starting the VTC driver installer...",
+            driverInstallCanceled: "The administrator request for driver installation was canceled.",
+            driverInstallCompleted: "VTC driver installation is complete.",
+            driverInstallerExited: "The VTC driver installer exited. Exit code: ",
+            driverInstallerMissing: "The VTC driver installer file was not found: ",
+            driverInstallerRunFailed: "Could not run the VTC driver installer. Windows error: ",
+            driverInstallerStatusUnknown: "Unable to determine the driver installer's execution status.",
+            driverInstallerStarted: "The VTC driver installer has started.",
             installDriver: "Install Driver",
             driverComplete: "Driver Installation Complete",
             firmwareModeStep: "Step 1: Enter Firmware Download Mode",
@@ -340,6 +356,14 @@ const jaText = ({
             driverStep: "ステップ1: ドライバーのインストール",
             driverDonePrompt: "ドライバーのインストール完了後、下のボタンを押してください。",
             driverInstalling: "インストーラーを起動中...",
+            driverInstallStarting: "VTCドライバーインストーラーを起動しています...",
+            driverInstallCanceled: "ドライバーインストールの管理者権限要求がキャンセルされました。",
+            driverInstallCompleted: "VTCドライバーのインストールが完了しました。",
+            driverInstallerExited: "VTCドライバーインストーラーが終了しました。終了コード: ",
+            driverInstallerMissing: "VTCドライバーのインストールファイルが見つかりません: ",
+            driverInstallerRunFailed: "VTCドライバーインストーラーを実行できません。Windowsエラー: ",
+            driverInstallerStatusUnknown: "ドライバーインストーラーの実行状態を確認できません。",
+            driverInstallerStarted: "VTCドライバーインストーラーが起動しました。",
             installDriver: "ドライバーをインストール",
             driverComplete: "ドライバーのインストール完了",
             firmwareModeStep: "ステップ1: Firmware Download Modeに設定",
@@ -441,6 +465,10 @@ const zhText = ({
             ethernet: "以太网", bootMode: "启动模式", bootModeAndBoardDetection: "启动模式和开发板识别", bootModeAndComPort: "启动模式和COM端口", comPort: "COM端口", driverGuide: "驱动程序指南",
             boardDetection: "开发板识别", flash: "烧录", driverStep: "步骤1：安装驱动程序",
             driverDonePrompt: "驱动程序安装完成后，请点击下方按钮。", driverInstalling: "正在启动安装程序...",
+            driverInstallStarting: "正在启动VTC驱动程序安装程序...", driverInstallCanceled: "已取消驱动程序安装的管理员权限请求。",
+            driverInstallCompleted: "VTC驱动程序安装完成。", driverInstallerExited: "VTC驱动程序安装程序已退出。退出代码：",
+            driverInstallerMissing: "找不到VTC驱动程序安装文件：", driverInstallerRunFailed: "无法运行VTC驱动程序安装程序。Windows错误：",
+            driverInstallerStatusUnknown: "无法确定驱动程序安装程序的运行状态。", driverInstallerStarted: "VTC驱动程序安装程序已启动。",
             installDriver: "安装驱动程序", driverComplete: "驱动程序安装完成",
             firmwareModeStep: "步骤1：进入Firmware Download Mode", firmwareMode: "进入Firmware Download Mode",
             vcpPress: "1. 按下FWDN按钮", vcpHold: "2. 持续按住FWDN", resetToggle: "3. 按下并松开RESET按钮",
@@ -502,6 +530,10 @@ const twText = ({
             ethernet: "乙太網路", bootMode: "啟動模式", bootModeAndBoardDetection: "啟動模式與開發板識別", bootModeAndComPort: "啟動模式與COM連接埠", comPort: "COM連接埠", driverGuide: "驅動程式指南",
             boardDetection: "開發板識別", flash: "燒錄", driverStep: "步驟1：安裝驅動程式",
             driverDonePrompt: "驅動程式安裝完成後，請按下方按鈕。", driverInstalling: "正在啟動安裝程式...",
+            driverInstallStarting: "正在啟動VTC驅動程式安裝程式...", driverInstallCanceled: "已取消驅動程式安裝的系統管理員權限要求。",
+            driverInstallCompleted: "VTC驅動程式安裝完成。", driverInstallerExited: "VTC驅動程式安裝程式已結束。結束代碼：",
+            driverInstallerMissing: "找不到VTC驅動程式安裝檔案：", driverInstallerRunFailed: "無法執行VTC驅動程式安裝程式。Windows錯誤：",
+            driverInstallerStatusUnknown: "無法確認驅動程式安裝程式的執行狀態。", driverInstallerStarted: "VTC驅動程式安裝程式已啟動。",
             installDriver: "安裝驅動程式", driverComplete: "驅動程式安裝完成",
             firmwareModeStep: "步驟1：進入Firmware Download Mode", firmwareMode: "進入Firmware Download Mode",
             vcpPress: "1. 按下FWDN按鈕", vcpHold: "2. 持續按住FWDN", resetToggle: "3. 按下並放開RESET按鈕",
@@ -602,6 +634,14 @@ const thText = ({
             driverStep: "ขั้นตอนที่ 1: ติดตั้งไดรเวอร์",
             driverDonePrompt: "คลิกปุ่มด้านล่างเมื่อติดตั้งไดรเวอร์เสร็จแล้ว",
             driverInstalling: "กำลังเปิดโปรแกรมติดตั้ง...",
+            driverInstallStarting: "กำลังเริ่มโปรแกรมติดตั้งไดรเวอร์ VTC...",
+            driverInstallCanceled: "ยกเลิกคำขอสิทธิ์ผู้ดูแลระบบสำหรับการติดตั้งไดรเวอร์แล้ว",
+            driverInstallCompleted: "ติดตั้งไดรเวอร์ VTC เสร็จสมบูรณ์แล้ว",
+            driverInstallerExited: "โปรแกรมติดตั้งไดรเวอร์ VTC ปิดลง รหัสออก: ",
+            driverInstallerMissing: "ไม่พบไฟล์ติดตั้งไดรเวอร์ VTC: ",
+            driverInstallerRunFailed: "ไม่สามารถเรียกใช้โปรแกรมติดตั้งไดรเวอร์ VTC ได้ ข้อผิดพลาด Windows: ",
+            driverInstallerStatusUnknown: "ไม่สามารถตรวจสอบสถานะการทำงานของโปรแกรมติดตั้งไดรเวอร์ได้",
+            driverInstallerStarted: "โปรแกรมติดตั้งไดรเวอร์ VTC เริ่มทำงานแล้ว",
             installDriver: "ติดตั้งไดรเวอร์",
             driverComplete: "ติดตั้งไดรเวอร์เสร็จแล้ว",
             firmwareModeStep: "ขั้นตอนที่ 1: เข้าสู่ Firmware Download Mode",
@@ -742,6 +782,14 @@ const deText = ({
             driverStep: "Schritt 1: Treiber installieren",
             driverDonePrompt: "Klicken Sie nach Abschluss der Treiberinstallation auf die Schaltfläche unten.",
             driverInstalling: "Installationsprogramm wird gestartet...",
+            driverInstallStarting: "Das Installationsprogramm für den VTC-Treiber wird gestartet...",
+            driverInstallCanceled: "Die Administratoranfrage für die Treiberinstallation wurde abgebrochen.",
+            driverInstallCompleted: "Die Installation des VTC-Treibers ist abgeschlossen.",
+            driverInstallerExited: "Das Installationsprogramm für den VTC-Treiber wurde beendet. Beendigungscode: ",
+            driverInstallerMissing: "Die Installationsdatei für den VTC-Treiber wurde nicht gefunden: ",
+            driverInstallerRunFailed: "Das Installationsprogramm für den VTC-Treiber konnte nicht ausgeführt werden. Windows-Fehler: ",
+            driverInstallerStatusUnknown: "Der Ausführungsstatus des Treiberinstallationsprogramms kann nicht ermittelt werden.",
+            driverInstallerStarted: "Das Installationsprogramm für den VTC-Treiber wurde gestartet.",
             installDriver: "Treiber installieren",
             driverComplete: "Treiberinstallation abgeschlossen",
             firmwareModeStep: "Schritt 1: Firmware Download Mode aktivieren",
@@ -961,6 +1009,28 @@ const backendTranslations = ({
 function backendMessage(language, value) {
     if (!value)
         return value
+
+    const driverExactMessages = ({
+        "VTC 드라이버 설치 프로그램을 시작하는 중입니다...": "driverInstallStarting",
+        "드라이버 설치 관리자 권한 요청을 취소했습니다.": "driverInstallCanceled",
+        "VTC 드라이버 설치가 완료되었습니다.": "driverInstallCompleted",
+        "드라이버 설치 프로그램의 실행 상태를 확인할 수 없습니다.": "driverInstallerStatusUnknown",
+        "VTC 드라이버 설치 프로그램이 실행되었습니다.": "driverInstallerStarted"
+    })
+    if (driverExactMessages[value] !== undefined)
+        return text(language, driverExactMessages[value])
+
+    const driverPrefixMessages = [
+        ["VTC 드라이버 설치 프로그램이 종료되었습니다. 종료 코드: ", "driverInstallerExited"],
+        ["VTC 드라이버 설치 파일을 찾을 수 없습니다: ", "driverInstallerMissing"],
+        ["VTC 드라이버 설치 프로그램을 실행할 수 없습니다. Windows 오류: ", "driverInstallerRunFailed"]
+    ]
+    for (let driverIndex = 0; driverIndex < driverPrefixMessages.length; ++driverIndex) {
+        const sourcePrefix = driverPrefixMessages[driverIndex][0]
+        if (value.indexOf(sourcePrefix) === 0)
+            return text(language, driverPrefixMessages[driverIndex][1])
+                + value.substring(sourcePrefix.length)
+    }
 
     if (value === "다운로드가 중단되었습니다.\n인터넷 연결을 확인한 후 다시 시도해 주세요.")
         return text(language, "downloadInterrupted")

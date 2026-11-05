@@ -282,6 +282,44 @@ void QmlIntegrationTests::packagedQmlWorkflow()
         Q_ARG(QVariant, QVariant(QString::fromUtf8("플래싱 성공")))));
     QCOMPARE(translatedBackendMessage.toString(),
              QStringLiteral("Flashing succeeded"));
+
+    const QList<QPair<QString, QString>> driverStartingTranslations = {
+        {QStringLiteral("ko"), QString::fromUtf8("VTC 드라이버 설치 프로그램을 시작하는 중입니다...")},
+        {QStringLiteral("en"), QStringLiteral("Starting the VTC driver installer...")},
+        {QStringLiteral("ja"), QString::fromUtf8("VTCドライバーインストーラーを起動しています...")},
+        {QStringLiteral("zh"), QString::fromUtf8("正在启动VTC驱动程序安装程序...")},
+        {QStringLiteral("tw"), QString::fromUtf8("正在啟動VTC驅動程式安裝程式...")},
+        {QStringLiteral("th"), QString::fromUtf8("กำลังเริ่มโปรแกรมติดตั้งไดรเวอร์ VTC...")},
+        {QStringLiteral("de"), QString::fromUtf8("Das Installationsprogramm für den VTC-Treiber wird gestartet...")}
+    };
+    const QList<QPair<QString, QString>> driverCanceledTranslations = {
+        {QStringLiteral("ko"), QString::fromUtf8("드라이버 설치 관리자 권한 요청을 취소했습니다.")},
+        {QStringLiteral("en"), QStringLiteral("The administrator request for driver installation was canceled.")},
+        {QStringLiteral("ja"), QString::fromUtf8("ドライバーインストールの管理者権限要求がキャンセルされました。")},
+        {QStringLiteral("zh"), QString::fromUtf8("已取消驱动程序安装的管理员权限请求。")},
+        {QStringLiteral("tw"), QString::fromUtf8("已取消驅動程式安裝的系統管理員權限要求。")},
+        {QStringLiteral("th"), QString::fromUtf8("ยกเลิกคำขอสิทธิ์ผู้ดูแลระบบสำหรับการติดตั้งไดรเวอร์แล้ว")},
+        {QStringLiteral("de"), QString::fromUtf8("Die Administratoranfrage für die Treiberinstallation wurde abgebrochen.")}
+    };
+    const auto verifyDriverTranslations = [window](
+        const QString &sourceMessage,
+        const QList<QPair<QString, QString>> &translations) {
+        for (const auto &translation : translations) {
+            window->setProperty("uiLanguage", translation.first);
+            QVariant localizedMessage;
+            QVERIFY(QMetaObject::invokeMethod(
+                window, "localizedBackendMessage",
+                Q_RETURN_ARG(QVariant, localizedMessage),
+                Q_ARG(QVariant, QVariant(sourceMessage))));
+            QCOMPARE(localizedMessage.toString(), translation.second);
+        }
+    };
+    verifyDriverTranslations(
+        QString::fromUtf8("VTC 드라이버 설치 프로그램을 시작하는 중입니다..."),
+        driverStartingTranslations);
+    verifyDriverTranslations(
+        QString::fromUtf8("드라이버 설치 관리자 권한 요청을 취소했습니다."),
+        driverCanceledTranslations);
     window->setProperty("uiLanguage", QStringLiteral("ko"));
 
     window->setProperty("selectedDeviceIndex", 0);
