@@ -231,11 +231,7 @@ install(TARGETS TopstImager
 )
 install(FILES
     LICENSE.txt
-    THIRD_PARTY_NOTICES.txt
     DESTINATION .
-)
-install(DIRECTORY LICENSES/
-    DESTINATION LICENSES
 )
 
 if(WIN32)

@@ -393,9 +393,9 @@ Copyright (C) 2026 Telechips Inc.
 SPDX-License-Identifier: LGPL-3.0-only
 ```
 
-See `LICENSE.txt` and `LICENSES/` for the complete license terms. Qt and other
-components included in a binary distribution retain their own copyrights and
-licenses; see `THIRD_PARTY_NOTICES.txt`.
+See `LICENSE.txt` for the consolidated project license, third-party component
+notices, complete license texts and upstream attribution records. Distributions
+must install this file alongside the application.
 
 The project license does not automatically relicense the prebuilt FWDN tools,
 firmware, drivers, board images or downloaded operating-system images. Confirm
