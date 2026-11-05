@@ -36,6 +36,13 @@ bool AppSupport::openLogFolder() const
         QUrl::fromLocalFile(logInfo.absolutePath()));
 }
 
+bool AppSupport::openUserGuide() const
+{
+    return QDesktopServices::openUrl(QUrl(QStringLiteral(
+        "https://topst.ai/tech/docs?page=Quick+Guide/"
+        "TOPST+Imager+User+Guide.md")));
+}
+
 bool AppSupport::openCommunity() const
 {
     return QDesktopServices::openUrl(

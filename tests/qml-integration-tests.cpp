@@ -222,8 +222,13 @@ void QmlIntegrationTests::packagedQmlWorkflow()
         "settingsLanguageSelectBox");
     QObject *communityButton = settings->findChild<QObject *>(
         "settingsCommunityButton");
+    QObject *userGuideButton = settings->findChild<QObject *>(
+        "settingsUserGuideButton");
     QVERIFY(languageSelectBox);
+    QVERIFY(userGuideButton);
     QVERIFY(communityButton);
+    QCOMPARE(userGuideButton->property("text").toString(),
+             QString::fromUtf8("TOPST Imager 사용자 가이드  ↗"));
     QCOMPARE(communityButton->property("text").toString(),
              QString::fromUtf8("커뮤니티에서 질문하기  ↗"));
     QVERIFY(!settings->findChild<QObject *>("settingsThemeSelectBox"));

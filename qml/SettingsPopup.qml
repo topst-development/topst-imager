@@ -32,7 +32,7 @@ Popup {
     }
     anchors.centerIn: Overlay.overlay
     width: 360
-    height: 300
+    height: 350
     padding: 16
     modal: true
     focus: true
@@ -83,6 +83,15 @@ Popup {
             Layout.topMargin: 6
             Layout.bottomMargin: 2
             color: host.borderColor
+        }
+
+        SecondaryActionButton {
+            objectName: "settingsUserGuideButton"
+            theme: host
+            text: host.t("openUserGuide") + "  ↗"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 40
+            onClicked: AppSupport.openUserGuide()
         }
 
         SecondaryActionButton {

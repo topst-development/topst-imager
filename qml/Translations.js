@@ -3,6 +3,7 @@
 const koText = ({
             setupSteps: "설정 단계",
             options: "앱 옵션",
+            openUserGuide: "TOPST Imager 사용자 가이드",
             askCommunity: "커뮤니티에서 질문하기",
             theme: "테마",
             lightTheme: "밝은 테마",
@@ -141,6 +142,7 @@ const koText = ({
 const enText = ({
             setupSteps: "Setup Steps",
             options: "App Options",
+            openUserGuide: "TOPST Imager User Guide",
             askCommunity: "Ask the Community",
             theme: "Theme",
             lightTheme: "Light Theme",
@@ -279,6 +281,7 @@ const enText = ({
 const jaText = ({
             setupSteps: "設定手順",
             options: "アプリオプション",
+            openUserGuide: "TOPST Imager ユーザーガイド",
             askCommunity: "コミュニティで質問する",
             theme: "テーマ",
             lightTheme: "ライトテーマ",
@@ -415,7 +418,7 @@ const jaText = ({
         })
 
 const zhText = ({
-            setupSteps: "设置步骤", options: "应用选项", askCommunity: "前往社区提问", theme: "主题",
+            setupSteps: "设置步骤", options: "应用选项", openUserGuide: "TOPST Imager 用户指南", askCommunity: "前往社区提问", theme: "主题",
             lightTheme: "浅色主题", darkTheme: "深色主题", language: "语言",
             korean: "한국어", english: "English", japanese: "日本語", chinese: "简体中文", taiwanese: "繁體中文", thai: "ไทย", german: "Deutsch",
             save: "保存", deviceSelect: "选择设备", osSelect: "选择操作系统",
@@ -476,7 +479,7 @@ const zhText = ({
         })
 
 const twText = ({
-            setupSteps: "設定步驟", options: "應用程式選項", askCommunity: "前往社群提問", theme: "主題",
+            setupSteps: "設定步驟", options: "應用程式選項", openUserGuide: "TOPST Imager 使用者指南", askCommunity: "前往社群提問", theme: "主題",
             lightTheme: "淺色主題", darkTheme: "深色主題", language: "語言",
             korean: "한국어", english: "English", japanese: "日本語", chinese: "简体中文", taiwanese: "繁體中文", thai: "ไทย", german: "Deutsch",
             save: "儲存", deviceSelect: "選擇裝置", osSelect: "選擇作業系統",
@@ -539,6 +542,7 @@ const twText = ({
 const thText = ({
             setupSteps: "ขั้นตอนการตั้งค่า",
             options: "ตัวเลือกแอป",
+            openUserGuide: "คู่มือผู้ใช้ TOPST Imager",
             askCommunity: "ถามในชุมชน",
             theme: "ธีม",
             lightTheme: "ธีมสว่าง",
@@ -677,6 +681,7 @@ const thText = ({
 const deText = ({
             setupSteps: "Einrichtungsschritte",
             options: "App-Optionen",
+            openUserGuide: "TOPST Imager Benutzerhandbuch",
             askCommunity: "Community fragen",
             theme: "Design",
             lightTheme: "Helles Design",
