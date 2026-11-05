@@ -316,6 +316,8 @@ void QmlIntegrationTests::packagedQmlWorkflow()
 #endif
 
     const int d3BootModeStep = window->property("d3BootModeStep").toInt();
+    const int d3FlashStep =
+        window->property("selectedDeviceFlashStepCount").toInt();
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
                               Q_ARG(QVariant, QVariant(1)));
     QCoreApplication::processEvents();
@@ -539,10 +541,10 @@ void QmlIntegrationTests::packagedQmlWorkflow()
         "2. FWDN용 USB Type-C 케이블 연결 상태\n"
         "3. 부트 모드 진입 상태");
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(3)));
+                              Q_ARG(QVariant, QVariant(d3FlashStep)));
     QVERIFY(QMetaObject::invokeMethod(&fixture.flasher, "d3BootModeRequired"));
     QCoreApplication::processEvents();
-    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QCOMPARE(window->property("flashSetupStep").toInt(), d3FlashStep);
     QVERIFY(errorDialog->property("visible").toBool());
     QVERIFY(!errorRetryButton->property("visible").toBool());
     QCOMPARE(errorDialog->property("localizedMessage").toString(),
@@ -555,11 +557,11 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     QMetaObject::invokeMethod(errorDialog, "close");
 
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(3)));
+                              Q_ARG(QVariant, QVariant(d3FlashStep)));
     QVERIFY(QMetaObject::invokeMethod(
         &fixture.flasher, "d3ConnectionRequired"));
     QCoreApplication::processEvents();
-    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QCOMPARE(window->property("flashSetupStep").toInt(), d3FlashStep);
     QVERIFY(errorDialog->property("visible").toBool());
     QVERIFY(!errorRetryButton->property("visible").toBool());
     QCOMPARE(errorDialog->property("localizedMessage").toString(),
@@ -576,13 +578,13 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     // The prepared package remains reusable, so recovery does not download it
     // again.
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(3)));
+                              Q_ARG(QVariant, QVariant(d3FlashStep)));
     window->setProperty("reusePreparedFlash", false);
     QVERIFY(QMetaObject::invokeMethod(
         window, "handlePreparedDeviceDisconnected",
         Q_ARG(QVariant, QVariant(QStringLiteral("d3-g")))));
     QCoreApplication::processEvents();
-    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QCOMPARE(window->property("flashSetupStep").toInt(), d3FlashStep);
     QVERIFY(window->property("reusePreparedFlash").toBool());
     QVERIFY(errorDialog->property("visible").toBool());
     QCOMPARE(errorDialog->property("localizedMessage").toString(),
