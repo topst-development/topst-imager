@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Telechips Inc.
+// SPDX-License-Identifier: LGPL-3.0-only
+
 #include "OsCatalog.h"
 #include "security/CatalogValidator.h"
 #include "security/TrustedUrlPolicy.h"

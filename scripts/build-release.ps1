@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Telechips Inc.
+# SPDX-License-Identifier: LGPL-3.0-only
+
 param(
     [string]$QtBinDirectory = "C:\Qt\6.12.0\mingw_64\bin",
     [string]$ToolchainBinDirectory = "C:\Qt\Tools\mingw1310_64\bin",

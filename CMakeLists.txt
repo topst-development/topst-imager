@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Telechips Inc.
+# SPDX-License-Identifier: LGPL-3.0-only
+
 cmake_minimum_required(VERSION 3.25)
 project(TopstImager VERSION 0.1.0 LANGUAGES CXX)
 
@@ -226,6 +229,14 @@ endif()
 install(TARGETS TopstImager
     RUNTIME DESTINATION .
 )
+install(FILES
+    LICENSE.txt
+    THIRD_PARTY_NOTICES.txt
+    DESTINATION .
+)
+install(DIRECTORY LICENSES/
+    DESTINATION LICENSES
+)
 
 if(WIN32)
     install(TARGETS TopstFwdnPty RUNTIME DESTINATION .)
@@ -270,6 +281,12 @@ endif()
 
 if(BUILD_TESTING)
     find_package(Qt6 6.12 REQUIRED COMPONENTS Test)
+
+    add_test(NAME license-policy
+        COMMAND ${CMAKE_COMMAND}
+            -DTOPST_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/license-policy.cmake
+    )
 
     qt_add_executable(TopstSecurityTests
         tests/security-tests.cpp

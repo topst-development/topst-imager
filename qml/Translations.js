@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Telechips Inc.
+// SPDX-License-Identifier: LGPL-3.0-only
+
 .pragma library
 
 const koText = ({
@@ -5,6 +8,7 @@ const koText = ({
             options: "앱 옵션",
             openUserGuide: "TOPST Imager 사용자 가이드",
             askCommunity: "커뮤니티에서 질문하기",
+            downloadInterrupted: "다운로드가 중단되었습니다.\n인터넷 연결을 확인한 후 다시 시도해 주세요.",
             theme: "테마",
             lightTheme: "밝은 테마",
             darkTheme: "어두운 테마",
@@ -144,6 +148,7 @@ const enText = ({
             options: "App Options",
             openUserGuide: "TOPST Imager User Guide",
             askCommunity: "Ask the Community",
+            downloadInterrupted: "The download was interrupted.\nCheck your internet connection and try again.",
             theme: "Theme",
             lightTheme: "Light Theme",
             darkTheme: "Dark Theme",
@@ -283,6 +288,7 @@ const jaText = ({
             options: "アプリオプション",
             openUserGuide: "TOPST Imager ユーザーガイド",
             askCommunity: "コミュニティで質問する",
+            downloadInterrupted: "ダウンロードが中断されました。\nインターネット接続を確認して、もう一度お試しください。",
             theme: "テーマ",
             lightTheme: "ライトテーマ",
             darkTheme: "ダークテーマ",
@@ -418,7 +424,7 @@ const jaText = ({
         })
 
 const zhText = ({
-            setupSteps: "设置步骤", options: "应用选项", openUserGuide: "TOPST Imager 用户指南", askCommunity: "前往社区提问", theme: "主题",
+            setupSteps: "设置步骤", options: "应用选项", openUserGuide: "TOPST Imager 用户指南", askCommunity: "前往社区提问", downloadInterrupted: "下载已中断。\n请检查互联网连接后重试。", theme: "主题",
             lightTheme: "浅色主题", darkTheme: "深色主题", language: "语言",
             korean: "한국어", english: "English", japanese: "日本語", chinese: "简体中文", taiwanese: "繁體中文", thai: "ไทย", german: "Deutsch",
             save: "保存", deviceSelect: "选择设备", osSelect: "选择操作系统",
@@ -479,7 +485,7 @@ const zhText = ({
         })
 
 const twText = ({
-            setupSteps: "設定步驟", options: "應用程式選項", openUserGuide: "TOPST Imager 使用者指南", askCommunity: "前往社群提問", theme: "主題",
+            setupSteps: "設定步驟", options: "應用程式選項", openUserGuide: "TOPST Imager 使用者指南", askCommunity: "前往社群提問", downloadInterrupted: "下載已中斷。\n請檢查網際網路連線後再試一次。", theme: "主題",
             lightTheme: "淺色主題", darkTheme: "深色主題", language: "語言",
             korean: "한국어", english: "English", japanese: "日本語", chinese: "简体中文", taiwanese: "繁體中文", thai: "ไทย", german: "Deutsch",
             save: "儲存", deviceSelect: "選擇裝置", osSelect: "選擇作業系統",
@@ -544,6 +550,7 @@ const thText = ({
             options: "ตัวเลือกแอป",
             openUserGuide: "คู่มือผู้ใช้ TOPST Imager",
             askCommunity: "ถามในชุมชน",
+            downloadInterrupted: "การดาวน์โหลดถูกขัดจังหวะ\nโปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
             theme: "ธีม",
             lightTheme: "ธีมสว่าง",
             darkTheme: "ธีมมืด",
@@ -683,6 +690,7 @@ const deText = ({
             options: "App-Optionen",
             openUserGuide: "TOPST Imager Benutzerhandbuch",
             askCommunity: "Community fragen",
+            downloadInterrupted: "Der Download wurde unterbrochen.\nPrüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
             theme: "Design",
             lightTheme: "Helles Design",
             darkTheme: "Dunkles Design",
@@ -951,7 +959,13 @@ const backendTranslations = ({
 })
 
 function backendMessage(language, value) {
-    if (!value || language === "ko")
+    if (!value)
+        return value
+
+    if (value === "다운로드가 중단되었습니다.\n인터넷 연결을 확인한 후 다시 시도해 주세요.")
+        return text(language, "downloadInterrupted")
+
+    if (language === "ko")
         return value
 
     let translated = value.replace(

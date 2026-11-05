@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Telechips Inc.
+// SPDX-License-Identifier: LGPL-3.0-only
+
 #include "PackageManager.h"
 #include "../security/TrustedUrlPolicy.h"
 
@@ -543,7 +546,10 @@ void PackageManager::handleDownloadFailure(const QString &message)
         scheduleDownloadRetry(message);
         return;
     }
-    finishWithError(message, true);
+    qWarning().noquote() << message;
+    finishWithError(QStringLiteral(
+        "다운로드가 중단되었습니다.\n"
+        "인터넷 연결을 확인한 후 다시 시도해 주세요."));
 }
 
 void PackageManager::scheduleDownloadRetry(const QString &message)

@@ -1,3 +1,6 @@
+; Copyright (C) 2026 Telechips Inc.
+; SPDX-License-Identifier: LGPL-3.0-only
+
 #ifndef AppVersion
   #define AppVersion "0.1.0"
 #endif
@@ -12,10 +15,6 @@
 
 #ifndef IconFile
   #define IconFile "..\images\topstlogo.ico"
-#endif
-
-#ifndef LicenseFile
-  #define LicenseFile "EULA.txt"
 #endif
 
 #ifndef InstallerAssetsDir
@@ -35,7 +34,6 @@ DisableDirPage=no
 DefaultGroupName=TOPST Imager
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
-LicenseFile={#LicenseFile}
 OutputDir={#OutputDir}
 OutputBaseFilename=TOPST Imager
 SetupIconFile={#IconFile}

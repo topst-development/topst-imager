@@ -47,13 +47,13 @@ installation location is:
 %LOCALAPPDATA%\Programs\TOPST Imager
 ```
 
-The setup wizard first shows the program and the version to be installed, and
-continues only if you accept the end-user license agreement. On the components
-page you can choose whether to create a desktop shortcut. When setup finishes,
-the **Launch TOPST Imager** check box on the last page starts the app
-immediately. The executable in the installation folder is `TOPST Imager.exe`,
-and the window title shows the current version, for example
-`TOPST Imager v0.1.0`.
+The setup wizard first shows the program and the version to be installed. On
+the components page you can choose whether to create a desktop shortcut. When
+setup finishes, the **Launch TOPST Imager** check box on the last page starts
+the app immediately. The executable in the installation folder is
+`TOPST Imager.exe`, and the window title shows the current version, for example
+`TOPST Imager v0.1.0`. The installed application directory includes the
+project license and third-party notices.
 
 The app opens at 910×610 and cannot be resized smaller. All supported languages
 use the same screen layout.
@@ -371,7 +371,8 @@ data/       Board and OS image catalog
 deploy/     Windows executable manifest and resources
 drivers/    Driver installer files provided with the app
 images/     Logos and board guide images
-installer/  Inno Setup installer definition and license agreement
+installer/  Inno Setup installer definition and artwork
+LICENSES/   Complete license texts incorporated by the project license
 qml/        User interface
 scripts/    Release build scripts
 src/        C++ source code
@@ -381,13 +382,33 @@ tools/      Per-board FWDN executables and boot firmware
 
 `build`, `dist` and `release` are local build output and are excluded from Git.
 
+## License
+
+TOPST Imager source files carrying the SPDX identifier `LGPL-3.0-only` are
+free software licensed under the GNU Lesser General Public License version 3
+only.
+
+```text
+Copyright (C) 2026 Telechips Inc.
+SPDX-License-Identifier: LGPL-3.0-only
+```
+
+See `LICENSE.txt` and `LICENSES/` for the complete license terms. Qt and other
+components included in a binary distribution retain their own copyrights and
+licenses; see `THIRD_PARTY_NOTICES.txt`.
+
+The project license does not automatically relicense the prebuilt FWDN tools,
+firmware, drivers, board images or downloaded operating-system images. Confirm
+the applicable rights for those files before redistributing them.
+
 ## Before a public release
 
 - Confirm the redistribution rights for the FWDN files in `tools` and the
   installer in `drivers/vtc`.
 - Apply your organization's Windows code signing to the app, helpers and
   installer.
-- Add a `LICENSE` file that matches the repository's visibility.
+- Include the corresponding Qt source-code offer and all notices generated for
+  the exact Qt and compiler runtime versions shipped in the release.
 
 The bundled FWDN executables and the driver installer are not signed. Public
 distribution without code signing may trigger Windows SmartScreen warnings.
