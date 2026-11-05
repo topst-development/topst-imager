@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QStandardPaths>
 
 namespace {
 
@@ -177,6 +178,24 @@ void FwdnManager::startFlashing(const QString &deviceId,
         };
         m_usesConsoleCapture = true;
         qDebug() << "Using FWDN console capture:" << consoleCaptureRunner;
+    }
+#endif
+
+#ifdef Q_OS_LINUX
+    // FWDN writes progress through stdio. When stdout/stderr are pipes rather
+    // than a terminal, libc may buffer that output for a long time. Disable
+    // both buffers so QProcess receives each update as soon as FWDN emits it.
+    // Keep the direct execution path as a fallback for minimal distributions.
+    const QString stdbufExecutable =
+        QStandardPaths::findExecutable(QStringLiteral("stdbuf"));
+    if (!stdbufExecutable.isEmpty()) {
+        m_processProgram = stdbufExecutable;
+        m_processArgumentPrefix = {
+            QStringLiteral("--output=0"),
+            QStringLiteral("--error=0"),
+            m_fwdnExecutable
+        };
+        qDebug() << "Using unbuffered FWDN output:" << stdbufExecutable;
     }
 #endif
 
