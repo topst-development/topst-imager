@@ -1,22 +1,27 @@
 # FWDN tool layout
 
-Place each board's FWDN executable and required files in these folders:
+Each board's Windows and Linux x86_64 FWDN executables and support files use
+the following layout:
 
     tools/
       fwdn_d3/
         fwdn_d3.exe
+        fwdn_d3
         VtcUsbPort.dll
         boot-firmware/
       fwdn_ai/
         fwdn_ai.exe
+        fwdn_ai
         boot-firmware/
       fwdn_vcp/
         fwdn_vcp.exe
+        fwdn_vcp
         VtcUsbPort.dll
         vcp_fwdn.rom
 
 After a build, the whole `tools` folder is copied next to the application
-executable. The installer ships the same structure.
+executable. Release packages include only the FWDN executable and runtime files
+for their target platform.
 
 Custom FAI or ROM files are used from the location the user selected. The app
 uses the selected board's `tools/fwdn_*` folder as the FWDN working directory
@@ -39,12 +44,12 @@ FWDN command has no `--port` argument, but the executable asks for
 `Com port num` on standard input, so the app sends the number of the USB COM
 port you selected.
 
-## Linux
+## Linux x86_64
 
-On Linux, place the FWDN executables in the same folders without the `.exe`
-extension and without `VtcUsbPort.dll`, and give them the executable permission.
-The boot firmware and ROM files are shared with Windows. The repository ships
-only the Windows FWDN tools.
+Linux uses the bundled FWDN executables below without the `.exe` extension or
+`VtcUsbPort.dll`. They are x86_64 ELF binaries and must retain their executable
+permission. The boot firmware and ROM files are shared with Windows. Linux
+arm64 is not supported.
 
     tools/fwdn_d3/fwdn_d3
     tools/fwdn_ai/fwdn_ai

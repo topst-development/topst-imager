@@ -119,8 +119,9 @@ open the log folder directly.
 
 ## Building from source
 
-TOPST Imager builds on **Windows 10/11 (x86_64)** and **Linux (x86_64 and
-arm64)** from the same CMake project. The platform-specific parts are selected
+TOPST Imager builds on **Windows 10/11 (x86_64)** and **Linux (x86_64)** from
+the same CMake project. Linux arm64 is not supported because the bundled FWDN
+executables are built for x86_64. The platform-specific parts are selected
 automatically at configure time:
 
 | Area | Windows | Linux |
@@ -171,7 +172,7 @@ automatically at configure time:
    .\scripts\build-release.cmd
    ```
 
-### Build on Linux
+### Build on Linux x86_64
 
 The steps below were verified on Ubuntu 22.04 with Qt 6.12.0 (GCC). Ubuntu 22.04
 ships CMake 3.22, which is too old; install a newer one (`pip install cmake`
@@ -226,10 +227,10 @@ or the Kitware APT repository). Ubuntu 24.04 ships CMake 3.28.
 
 #### Linux FWDN tools
 
-The repository ships only the Windows FWDN tools. On Linux, place the Linux
-builds of the FWDN executables in the same folders, with the names below and the
-executable bit set. The boot firmware and ROM files in these folders are shared
-between platforms.
+The repository includes FWDN executables for Windows and Linux x86_64. Linux
+uses the executables below, which are stored without a file extension and have
+the executable bit set. The boot firmware and ROM files in these folders are
+shared between platforms.
 
 ```text
 tools/fwdn_d3/fwdn_d3     tools/fwdn_ai/fwdn_ai     tools/fwdn_vcp/fwdn_vcp
@@ -263,8 +264,8 @@ without running as root:
   Reload with `sudo udevadm control --reload-rules && sudo udevadm trigger`.
 
   The VTC driver installation and driver-detection step is Windows-only. On
-  both Linux x86_64 and Linux arm64, the D3-G flashing flow starts with the
-  Firmware Download Mode guide and then checks the board connection.
+  Linux x86_64, the D3-G flashing flow starts with the Firmware Download Mode
+  guide and then checks the board connection.
 
 - D3-G detection on Linux matches the USB manufacturer/product string against
   `*Telechips*`. If your board reports different strings, add a `hardware_ids`
@@ -280,76 +281,10 @@ without running as root:
 | `BUILD_TESTING` | `ON` | Build the CTest suites |
 | `TOPST_ENABLE_DEVELOPER_OPTIONS` | `OFF` | Enable `--live-qml`, `--simulate-device` and `--catalog-url`. Never enable for releases |
 
-### Cross-compile for Linux arm64
-
-The same project cross-compiles to 64-bit Arm Linux (for example a Raspberry Pi
-or an Arm development board) from an x86_64 Debian/Ubuntu host. The toolchain
-file is `cmake/toolchains/aarch64-linux-gnu.cmake`. The steps below were
-verified on Ubuntu 22.04 with Qt 6.12.0.
-
-1. Install the cross compiler and the host build tools:
-
-   ```bash
-   sudo apt-get install build-essential cmake ninja-build python3-venv debootstrap \
-       gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
-   ```
-
-2. Create an arm64 sysroot with the headers and libraries Qt links against.
-   Qt for Linux arm64 from the Qt installer or `aqtinstall` is built against
-   Ubuntu 24.04-level glibc and libstdc++, so the sysroot must be at least that
-   new (the script uses Ubuntu 24.04). It needs about 1 GB and network access.
-
-   ```bash
-   sudo bash scripts/create-arm64-sysroot.sh /opt/sysroot-arm64
-   ```
-
-3. Install Qt twice: the **arm64** build for linking and the **x86_64** build,
-   whose tools (`moc`, `rcc`, `qmlcachegen`, ...) run on the build machine:
-
-   ```bash
-   python3 -m venv ~/.venvs/topst-aqt
-   ~/.venvs/topst-aqt/bin/pip install aqtinstall
-   ~/.venvs/topst-aqt/bin/aqt install-qt linux desktop 6.12.0 linux_gcc_64 -m qtshadertools --outputdir ~/Qt
-   ~/.venvs/topst-aqt/bin/aqt install-qt linux_arm64 desktop 6.12.0 linux_gcc_arm64 -m qtshadertools --outputdir ~/Qt
-   ```
-
-4. Configure and build (tests are not built because the result cannot run on
-   the build machine):
-
-   ```bash
-   cmake -S . -B build/arm64 -G Ninja \
-       -DCMAKE_BUILD_TYPE=Release \
-       -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/aarch64-linux-gnu.cmake \
-       -DTOPST_AARCH64_SYSROOT=/opt/sysroot-arm64 \
-       -DCMAKE_PREFIX_PATH=~/Qt/6.12.0/gcc_arm64 \
-       -DQT_HOST_PATH=~/Qt/6.12.0/gcc_64 \
-       -DBUILD_TESTING=OFF
-   cmake --build build/arm64 --parallel
-   cmake --build build/arm64 --target package
-   ```
-
-   The result is `build/arm64/topst-imager` and
-   `build/arm64/TOPST-Imager-<version>-Linux-aarch64.tar.gz`.
-
-5. Optionally smoke-test the binary on the build machine with `qemu-user`
-   (`apt-get install qemu-user-static`):
-
-   ```bash
-   QT_QPA_PLATFORM=offscreen QEMU_LD_PREFIX=/opt/sysroot-arm64 \
-       LD_LIBRARY_PATH=~/Qt/6.12.0/gcc_arm64/lib:/opt/sysroot-arm64/usr/lib/aarch64-linux-gnu \
-       ./build/arm64/topst-imager
-   ```
-
-On the target board, install the Qt 6.12 arm64 runtime libraries (or copy
-`~/Qt/6.12.0/gcc_arm64/lib` and `plugins`) and the same FWDN tools, serial and
-USB permissions described above. Linux arm64 FWDN executables are not bundled
-either.
-
 ### Continuous integration
 
 `.github/workflows/ci.yml` builds and tests on `windows-2022` and `ubuntu-24.04`
-for every push and pull request, packages the Linux tarball, and cross-builds
-the arm64 tarball.
+for every push and pull request and packages the Linux x86_64 tarball.
 
 ### Windows release files
 

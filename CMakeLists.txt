@@ -3,6 +3,16 @@ project(TopstImager VERSION 0.1.0 LANGUAGES CXX)
 
 include(CTest)
 
+if(UNIX AND NOT APPLE)
+    string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" TOPST_SYSTEM_PROCESSOR)
+    if(NOT TOPST_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$")
+        message(FATAL_ERROR
+            "TOPST Imager supports Linux x86_64 only. "
+            "The bundled FWDN executables do not support ${CMAKE_SYSTEM_PROCESSOR}."
+        )
+    endif()
+endif()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -225,6 +235,9 @@ if(WIN32)
     install(DIRECTORY tools/
         DESTINATION tools
         OPTIONAL
+        PATTERN "*/fwdn_d3" EXCLUDE
+        PATTERN "*/fwdn_ai" EXCLUDE
+        PATTERN "*/fwdn_vcp" EXCLUDE
     )
 else()
     # Windows FWDN binaries are useless on Linux; ship only what is portable
@@ -232,6 +245,7 @@ else()
     install(DIRECTORY tools/
         DESTINATION tools
         OPTIONAL
+        USE_SOURCE_PERMISSIONS
         PATTERN "*.exe" EXCLUDE
         PATTERN "*.dll" EXCLUDE
     )
