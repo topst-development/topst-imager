@@ -365,18 +365,23 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                 }
 
-                SecondaryActionButton {
-                    theme: host
-                    objectName: "vcpPermissionButton"
-                    text: SerialPortManager.permissionOperationBusy
-                        ? host.t("permissionConfiguring")
-                        : host.t("configurePermissions")
-                    enabled: SerialPortManager.selectedPortNumber.length > 0
-                        && !SerialPortManager.permissionOperationBusy
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 170
+                Item {
+                    Layout.fillWidth: true
                     Layout.preferredHeight: 34
-                    onClicked: SerialPortManager.grantSelectedPortAccess()
+
+                    SecondaryActionButton {
+                        theme: host
+                        objectName: "vcpPermissionButton"
+                        text: SerialPortManager.permissionOperationBusy
+                            ? host.t("permissionConfiguring")
+                            : host.t("configurePermissions")
+                        enabled: SerialPortManager.selectedPortNumber.length > 0
+                            && !SerialPortManager.permissionOperationBusy
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 170
+                        height: 34
+                        onClicked: SerialPortManager.grantSelectedPortAccess()
+                    }
                 }
             }
 
@@ -618,18 +623,23 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                 }
 
-                SecondaryActionButton {
-                    theme: host
-                    objectName: "aiPermissionButton"
-                    text: SerialPortManager.permissionOperationBusy
-                        ? host.t("permissionConfiguring")
-                        : host.t("configurePermissions")
-                    enabled: SerialPortManager.selectedPortNumber.length > 0
-                        && !SerialPortManager.permissionOperationBusy
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 170
+                Item {
+                    Layout.fillWidth: true
                     Layout.preferredHeight: 34
-                    onClicked: SerialPortManager.grantSelectedPortAccess()
+
+                    SecondaryActionButton {
+                        theme: host
+                        objectName: "aiPermissionButton"
+                        text: SerialPortManager.permissionOperationBusy
+                            ? host.t("permissionConfiguring")
+                            : host.t("configurePermissions")
+                        enabled: SerialPortManager.selectedPortNumber.length > 0
+                            && !SerialPortManager.permissionOperationBusy
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 170
+                        height: 34
+                        onClicked: SerialPortManager.grantSelectedPortAccess()
+                    }
                 }
             }
 
