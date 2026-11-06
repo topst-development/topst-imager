@@ -320,7 +320,16 @@ void QmlIntegrationTests::packagedQmlWorkflow()
         {QStringLiteral("th"), QString::fromUtf8("ยกเลิกคำขอสิทธิ์ผู้ดูแลระบบสำหรับการติดตั้งไดรเวอร์แล้ว")},
         {QStringLiteral("de"), QString::fromUtf8("Die Administratoranfrage für die Treiberinstallation wurde abgebrochen.")}
     };
-    const auto verifyDriverTranslations = [window](
+    const QList<QPair<QString, QString>> resumeDownloadTranslations = {
+        {QStringLiteral("ko"), QString::fromUtf8("패키지 다운로드를 재개하는 중입니다...")},
+        {QStringLiteral("en"), QStringLiteral("Resuming package download...")},
+        {QStringLiteral("ja"), QString::fromUtf8("パッケージのダウンロードを再開しています...")},
+        {QStringLiteral("zh"), QString::fromUtf8("正在恢复软件包下载...")},
+        {QStringLiteral("tw"), QString::fromUtf8("正在恢復套件下載...")},
+        {QStringLiteral("th"), QString::fromUtf8("กำลังดาวน์โหลดแพ็กเกจต่อ...")},
+        {QStringLiteral("de"), QString::fromUtf8("Paketdownload wird fortgesetzt...")}
+    };
+    const auto verifyLocalizedTranslations = [window](
         const QString &sourceMessage,
         const QList<QPair<QString, QString>> &translations) {
         for (const auto &translation : translations) {
@@ -333,12 +342,15 @@ void QmlIntegrationTests::packagedQmlWorkflow()
             QCOMPARE(localizedMessage.toString(), translation.second);
         }
     };
-    verifyDriverTranslations(
+    verifyLocalizedTranslations(
         QString::fromUtf8("VTC 드라이버 설치 프로그램을 시작하는 중입니다..."),
         driverStartingTranslations);
-    verifyDriverTranslations(
+    verifyLocalizedTranslations(
         QString::fromUtf8("드라이버 설치 관리자 권한 요청을 취소했습니다."),
         driverCanceledTranslations);
+    verifyLocalizedTranslations(
+        QStringLiteral("Resuming package download..."),
+        resumeDownloadTranslations);
     window->setProperty("uiLanguage", QStringLiteral("ko"));
 
     window->setProperty("selectedDeviceIndex", 0);
