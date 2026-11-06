@@ -23,7 +23,7 @@ Rectangle {
             spacing: 8
 
             Repeater {
-                model: host.selectedDeviceIsAiG ? [host.numberedStep(1, "ethernet"), host.numberedStep(2, "bootModeAndComPort"), host.numberedStep(3, "flash")] : (host.selectedDeviceIsD3G ? (host.d3DriverStepEnabled ? [host.numberedStep(1, "driverGuide"), host.numberedStep(2, "bootModeAndBoardDetection"), host.numberedStep(3, "flash")] : [host.numberedStep(1, "bootModeAndBoardDetection"), host.numberedStep(2, "flash")]) : (host.selectedDeviceIsVcpG ? [host.numberedStep(1, "bootMode"), host.numberedStep(2, "comPort"), host.numberedStep(3, "flash")] : [host.numberedStep(1, "driverGuide"), host.numberedStep(2, "boardDetection"), host.numberedStep(3, "flash")]))
+                model: host.selectedDeviceIsAiG ? [host.numberedStep(1, "ethernet"), host.numberedStep(2, "bootModeAndComPort"), host.numberedStep(3, "flash")] : (host.selectedDeviceIsD3G ? (host.d3DriverStepEnabled ? [host.numberedStep(1, "driverGuide"), host.numberedStep(2, "bootModeAndBoardDetection"), host.numberedStep(3, "flash")] : [host.numberedStep(1, "bootModeAndBoardDetection"), host.numberedStep(2, "flash")]) : (host.selectedDeviceIsVcpG ? [host.numberedStep(1, "bootModeAndComPort"), host.numberedStep(2, "flash")] : [host.numberedStep(1, "driverGuide"), host.numberedStep(2, "boardDetection"), host.numberedStep(3, "flash")]))
 
                 Rectangle {
                     readonly property bool isCurrentStep: index + 1 === host.flashSetupStep
@@ -67,7 +67,11 @@ Rectangle {
 
         StackLayout {
             id: flashStepStack
-            currentIndex: host.selectedDeviceIsD3G && !host.d3DriverStepEnabled ? (host.flashSetupStep === 1 ? 1 : 2) : (host.flashSetupStep === 1 ? 0 : (host.flashSetupStep < host.selectedDeviceFlashStepCount ? 1 : 2))
+            currentIndex: (host.selectedDeviceIsVcpG
+                           || (host.selectedDeviceIsD3G && !host.d3DriverStepEnabled))
+                ? (host.flashSetupStep === 1 ? 1 : 2)
+                : (host.flashSetupStep === 1 ? 0
+                   : (host.flashSetupStep < host.selectedDeviceFlashStepCount ? 1 : 2))
             Layout.fillWidth: true
             Layout.fillHeight: true
 

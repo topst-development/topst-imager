@@ -284,7 +284,9 @@ Window {
     readonly property bool selectedDeviceIsVcpG: selectedDevice !== null && selectedDevice.device_id.toLowerCase() === "vcp-g"
     readonly property bool d3DriverStepEnabled: Qt.platform.os === "windows"
     readonly property int d3BootModeStep: d3DriverStepEnabled ? 2 : 1
-    readonly property int selectedDeviceFlashStepCount: selectedDeviceIsD3G ? (d3DriverStepEnabled ? 3 : 2) : 3
+    readonly property int selectedDeviceFlashStepCount: selectedDeviceIsD3G
+        ? (d3DriverStepEnabled ? 3 : 2)
+        : (selectedDeviceIsVcpG ? 2 : 3)
 
     readonly property var availableOperatingSystems: selectedDevice ? selectedDevice.categories : []
     readonly property var selectedOperatingSystem: customImageMode ? ({

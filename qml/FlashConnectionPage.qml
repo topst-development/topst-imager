@@ -274,11 +274,108 @@ Item {
         contentWidth: availableWidth
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical.policy: ScrollBar.AsNeeded
+        onVisibleChanged: {
+            if (visible)
+                Qt.callLater(function () { SerialPortManager.refresh(); });
+        }
 
         ColumnLayout {
             width: Math.max(0, Math.min(vcpComScroll.availableWidth - 16, 540))
             x: Math.max(8, (vcpComScroll.availableWidth - width) / 2)
-            spacing: 10
+            spacing: 8
+
+            Rectangle {
+                id: vcpBootModeDemo
+                objectName: "vcpBootModeDemo"
+                property int phase: 0
+                Layout.fillWidth: true
+                Layout.preferredHeight: 82
+                Layout.topMargin: 2
+                radius: 7
+                color: host.darkMode ? "#202B33" : "#F5F9FC"
+                border.color: host.borderColor
+                clip: true
+
+                Image {
+                    id: vcpBootBoardCrop
+                    x: 6
+                    y: 6
+                    width: 82
+                    height: 70
+                    source: "qrc:/images/topst_vcp-g.png"
+                    sourceClipRect: Qt.rect(1550, 700, 520, 610)
+                    fillMode: Image.Stretch
+                    smooth: true
+                    mipmap: true
+                }
+
+                BootModeMarker {
+                    id: vcpFwdnSwitchMarker
+                    objectName: "vcpFwdnSwitchMarker"
+                    x: vcpBootBoardCrop.x + vcpBootBoardCrop.width * 0.652 - width / 2
+                    y: vcpBootBoardCrop.y + vcpBootBoardCrop.height * 0.257 - height / 2
+                    markerColor: host.activeColor
+                    pulseActive: vcpBootModeDemo.phase === 0
+                                 || vcpBootModeDemo.phase === 1
+                                 || vcpBootModeDemo.phase === 3
+                }
+
+                BootModeMarker {
+                    id: vcpResetSwitchMarker
+                    objectName: "vcpResetSwitchMarker"
+                    x: vcpBootBoardCrop.x + vcpBootBoardCrop.width * 0.336 - width / 2
+                    y: vcpBootBoardCrop.y + vcpBootBoardCrop.height * 0.675 - height / 2
+                    markerColor: "#F59E0B"
+                    pulseActive: vcpBootModeDemo.phase === 2
+                }
+
+                Column {
+                    anchors.left: vcpBootBoardCrop.right
+                    anchors.leftMargin: 12
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+
+                    Text {
+                        width: parent.width
+                        text: host.t("firmwareMode")
+                        color: host.titleColor
+                        font.pixelSize: 13
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        width: parent.width
+                        text: [host.t("vcpPress"), host.t("vcpHold"), host.t("resetToggle"), host.t("vcpRelease")][vcpBootModeDemo.phase]
+                        color: vcpBootModeDemo.phase === 2
+                            ? "#D97706"
+                            : (vcpBootModeDemo.phase === 1
+                               ? host.bootHoldColor : host.activeTextColor)
+                        font.pixelSize: 12
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                }
+
+                Timer {
+                    interval: 2000
+                    repeat: true
+                    running: vcpBootModeDemo.visible
+                        && host.currentStep === 3
+                        && host.flashSetupStep === 1
+                    onTriggered: vcpBootModeDemo.phase = (vcpBootModeDemo.phase + 1) % 4
+                }
+            }
+
+            Text {
+                text: host.t("vcpInstruction")
+                color: host.bodyColor
+                font.pixelSize: 11
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+            }
 
             Text {
                 text: host.t("chooseVcpCom")

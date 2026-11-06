@@ -440,9 +440,14 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     QVERIFY(d3RecognitionContent && d3RecognitionContent->isVisible());
 
     window->setProperty("selectedDeviceIndex", vcpIndex);
+    QCOMPARE(window->property("selectedDeviceFlashStepCount").toInt(), 2);
+    const int vcpFlashStep =
+        window->property("selectedDeviceFlashStepCount").toInt();
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(2)));
+                              Q_ARG(QVariant, QVariant(1)));
     QCoreApplication::processEvents();
+    auto *vcpDemo = window->findChild<QQuickItem *>("vcpBootModeDemo");
+    QVERIFY(vcpDemo && vcpDemo->isVisible());
     auto *vcpPorts = window->findChild<QQuickItem *>("vcpSerialPortBox");
     QVERIFY(vcpPorts && vcpPorts->isVisible());
 
@@ -522,11 +527,11 @@ void QmlIntegrationTests::packagedQmlWorkflow()
     QMetaObject::invokeMethod(errorDialog, "close");
 
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(3)));
+                              Q_ARG(QVariant, QVariant(vcpFlashStep)));
     QVERIFY(QMetaObject::invokeMethod(
         &fixture.flasher, "aiConnectionRequired"));
     QCoreApplication::processEvents();
-    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QCOMPARE(window->property("flashSetupStep").toInt(), vcpFlashStep);
     QVERIFY(errorDialog->property("visible").toBool());
     QVERIFY(!errorRetryButton->property("visible").toBool());
     QCOMPARE(errorDialog->property("localizedMessage").toString(),
@@ -546,11 +551,11 @@ void QmlIntegrationTests::packagedQmlWorkflow()
         "3. 부트 모드 진입 상태\n"
         "4. AI-G COM 포트 선택 상태");
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(3)));
+                              Q_ARG(QVariant, QVariant(vcpFlashStep)));
     QVERIFY(QMetaObject::invokeMethod(
         &fixture.flasher, "aiUsbConnectionRequired"));
     QCoreApplication::processEvents();
-    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QCOMPARE(window->property("flashSetupStep").toInt(), vcpFlashStep);
     QVERIFY(errorDialog->property("visible").toBool());
     QVERIFY(!errorRetryButton->property("visible").toBool());
     QCOMPARE(errorDialog->property("localizedMessage").toString(),
@@ -571,11 +576,11 @@ void QmlIntegrationTests::packagedQmlWorkflow()
         "3. 부트 모드 진입 상태\n"
         "4. VCP-G COM 포트 선택 상태");
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(3)));
+                              Q_ARG(QVariant, QVariant(vcpFlashStep)));
     QVERIFY(QMetaObject::invokeMethod(
         &fixture.flasher, "vcpConnectionRequired"));
     QCoreApplication::processEvents();
-    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QCOMPARE(window->property("flashSetupStep").toInt(), vcpFlashStep);
     QVERIFY(errorDialog->property("visible").toBool());
     QVERIFY(!errorRetryButton->property("visible").toBool());
     QCOMPARE(errorDialog->property("localizedMessage").toString(),
@@ -595,10 +600,10 @@ void QmlIntegrationTests::packagedQmlWorkflow()
         "3. 부트 모드 진입 상태\n"
         "4. VCP-G COM 포트 선택 상태");
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(3)));
+                              Q_ARG(QVariant, QVariant(vcpFlashStep)));
     QVERIFY(QMetaObject::invokeMethod(&fixture.flasher, "vcpFwdnFailed"));
     QCoreApplication::processEvents();
-    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QCOMPARE(window->property("flashSetupStep").toInt(), vcpFlashStep);
     QVERIFY(errorDialog->property("visible").toBool());
     QVERIFY(!errorRetryButton->property("visible").toBool());
     QCOMPARE(errorDialog->property("localizedMessage").toString(),
@@ -615,11 +620,11 @@ void QmlIntegrationTests::packagedQmlWorkflow()
         "아래 항목을 확인한 후 다시 시도해 주세요.\n\n"
         "1. FWDN용 USB Type-C 케이블 연결 상태");
     QMetaObject::invokeMethod(window, "goToFlashSetupStep",
-                              Q_ARG(QVariant, QVariant(3)));
+                              Q_ARG(QVariant, QVariant(vcpFlashStep)));
     QVERIFY(QMetaObject::invokeMethod(
         &fixture.flasher, "vcpUsbConnectionRequired"));
     QCoreApplication::processEvents();
-    QCOMPARE(window->property("flashSetupStep").toInt(), 3);
+    QCOMPARE(window->property("flashSetupStep").toInt(), vcpFlashStep);
     QVERIFY(errorDialog->property("visible").toBool());
     QVERIFY(!errorRetryButton->property("visible").toBool());
     QCOMPARE(errorDialog->property("localizedMessage").toString(),
