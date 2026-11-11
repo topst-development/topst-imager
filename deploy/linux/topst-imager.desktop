@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=TOPST Imager
+Comment=Install images and firmware on TOPST boards
+Exec=topst-imager
+Terminal=false
+Categories=Utility;System;

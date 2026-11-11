@@ -27,6 +27,16 @@ configure_file(
     @ONLY
 )
 
+option(TOPST_PACKAGE_DEB "Build a Debian installer with bundled Qt runtime" OFF)
+
+if(UNIX AND NOT APPLE AND TOPST_PACKAGE_DEB)
+    # Keep Qt, QML and FWDN tools in an application-private install tree.
+    set(CMAKE_INSTALL_BINDIR ".")
+    set(CMAKE_INSTALL_LIBDIR "lib")
+    set(CMAKE_INSTALL_RPATH "$ORIGIN/lib")
+    set(CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE)
+endif()
+
 find_package(Qt6 6.12 REQUIRED COMPONENTS Core Gui Network Qml Quick)
 qt_policy(SET QTP0001 NEW)
 qt_policy(SET QTP0004 NEW)
@@ -264,8 +274,30 @@ if(WIN32 AND EXISTS "${VTC_DRIVER_INSTALLER}")
     )
 endif()
 
-if(UNIX AND NOT APPLE)
-    # "cpack -G TGZ" produces a relocatable tarball of the install tree.
+if(UNIX AND NOT APPLE AND TOPST_PACKAGE_DEB)
+    qt_generate_deploy_qml_app_script(
+        TARGET TopstImager
+        OUTPUT_SCRIPT topst_deploy_script
+        INCLUDE_PLUGINS qoffscreen
+    )
+    install(SCRIPT ${topst_deploy_script})
+    install(PROGRAMS deploy/linux/topst-imager DESTINATION /usr/bin)
+    install(FILES deploy/linux/topst-imager.desktop
+        DESTINATION /usr/share/applications)
+
+    set(CPACK_GENERATOR DEB)
+    set(CPACK_PACKAGE_NAME "topst-imager")
+    set(CPACK_PACKAGE_VENDOR "Telechips Inc.")
+    set(CPACK_PACKAGE_CONTACT "Telechips Inc.")
+    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "TOPST board image and firmware installer")
+    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+    set(CPACK_PACKAGING_INSTALL_PREFIX "/opt/topst-imager")
+    set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
+    set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "unzip, acl, policykit-1, libxcb-cursor0")
+    include(CPack)
+elseif(UNIX AND NOT APPLE)
     set(CPACK_GENERATOR TGZ)
     set(CPACK_PACKAGE_NAME "topst-imager")
     set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")

@@ -205,7 +205,7 @@ or the Kitware APT repository). Ubuntu 24.04 ships CMake 3.28.
    ```bash
    sudo apt-get install build-essential cmake ninja-build unzip acl policykit-1 \
        libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
-       libfontconfig1-dev libfreetype6-dev libdbus-1-3 libegl1
+       libfontconfig1-dev libfreetype6-dev libdbus-1-3 libegl1 libxcb-cursor0
    ```
 
    `unzip` (or `bsdtar`) is needed at run time to unpack official images.
@@ -249,6 +249,30 @@ or the Kitware APT repository). Ubuntu 24.04 ships CMake 3.28.
    The tarball does not bundle Qt. Target machines need the Qt 6.12 runtime
    libraries, or you can wrap the binary with a deployment tool such as
    `linuxdeploy` with its Qt plugin.
+
+#### Debian installer with bundled Qt
+
+The existing tarball remains available. To additionally build a `.deb` that
+includes the required Qt runtime, plugins and QML modules:
+
+```bash
+cmake -S . -B build/deb -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PREFIX_PATH=~/Qt/6.12.0/gcc_64 \
+    -DBUILD_TESTING=OFF -DTOPST_PACKAGE_DEB=ON
+cmake --build build/deb --parallel
+cpack --config build/deb/CPackConfig.cmake -B dist
+sudo apt install ./dist/topst-imager_<version>_amd64.deb
+topst-imager
+```
+
+The Debian package installs the application and Qt runtime under
+`/opt/topst-imager`, with a launcher in `/usr/bin` and a desktop menu entry.
+Qt SDK and Qt Creator are not needed on the target computer. `dpkg-shlibdeps`
+records system library dependencies; unzip, ACL tools and PolicyKit are also
+required. Build on the oldest supported distribution and verify on each target
+distribution: bundled Qt does not eliminate glibc or graphics compatibility
+requirements. Debian packaging requires `dpkg-deb` and `dpkg-shlibdeps`.
 
 #### Linux FWDN tools
 
@@ -346,7 +370,7 @@ Access** again.
 ### Continuous integration
 
 `.github/workflows/ci.yml` builds and tests on `windows-2022` and `ubuntu-24.04`
-for every push and pull request and packages the Linux x86_64 tarball.
+for every push and pull request and packages both the Linux x86_64 tarball and Debian installer.
 
 ### Windows release files
 
