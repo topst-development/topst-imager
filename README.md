@@ -12,12 +12,13 @@ The current application version is **0.1.0**. The Windows executable is named
 
 | Board | Image format | Connection and flashing method |
 | --- | --- | --- |
-| TOPST D3-G | fai | VTC USB connection |
-| TOPST AI-G | fai | USB COM port and Ethernet transfer |
-| TOPST VCP-G | rom | USB COM port selection |
+| TOPST D3-G | `.fai` | VTC USB connection |
+| TOPST AI-G | `.fai` | USB serial port and Ethernet transfer |
+| TOPST VCP-G | `.rom` | USB serial port selection |
 
-AI-G does not use the VTC USB driver. Set your PC's Ethernet adapter to
-`192.168.0.8/24` yourself, and the app checks that the setting is in place.
+AI-G does not use the VTC USB driver. Set the wired Ethernet adapter connected
+to AI-G to `192.168.0.8/24`; the app checks the selected adapter but does not
+change its network configuration.
 
 ## Features
 
@@ -29,14 +30,18 @@ AI-G does not use the VTC USB driver. Set your PC's Ethernet adapter to
 - Boot mode entry guidance for D3-G, AI-G and VCP-G
 - AI-G Ethernet configuration check and USB COM port selection
 - VCP-G USB COM port selection
+- Temporary Linux read/write access for the selected AI-G or VCP-G USB
+  serial device, without running the app or FWDN as root
 - Image write progress based on the actual FWDN output
-- VTC USB driver installation guidance for D3-G
+- Windows VTC USB driver installation guidance for D3-G
 - Switch the user interface between Korean, English, Japanese, Chinese
   (Simplified), Chinese (Traditional), Thai and German in the app options
-- Follow the Windows light or dark system theme automatically
+- Follow the operating system's light or dark theme automatically
 - Standalone GUI that runs without a separate terminal window
-- FWDN diagnostic log saved under `%LOCALAPPDATA%` on Windows
-- Copy error details, open the log folder and retry a failed operation
+- Application and FWDN diagnostic logs on Windows and Linux
+- Copy error details, open the log folder and retry a recoverable package
+  download
+- Open the TOPST Imager user guide and TOPST Community from App Options
 
 ## Installation and launch (Windows)
 
@@ -64,10 +69,12 @@ administrator prompt appears only for:
 - Installing the VTC USB driver
 
 Open **App Options** at the bottom left to choose a language (Korean, English,
-Japanese, Simplified Chinese, Traditional Chinese, Thai or German). Press
-**Save** to apply it without restarting the app. The chosen language is kept
-for the next launch, while the light or dark appearance follows the Windows
-system theme automatically.
+Japanese, Simplified Chinese, Traditional Chinese, Thai or German). Selecting
+a language previews it immediately. **Save** keeps it for the next launch;
+**Cancel**, Escape or clicking outside the popup restores the language that was
+active before the popup opened. App Options also links to the user guide and
+TOPST Community. The light or dark appearance follows the operating system
+theme automatically.
 
 For Linux, see [Building from source](#building-from-source).
 
@@ -79,6 +86,12 @@ For Linux, see [Building from source](#building-from-source).
 4. Follow the connection and boot mode instructions on screen.
 5. Press **Start Flashing** to start writing the image.
 6. Keep the board connected until the completion message appears.
+
+On Linux, AI-G and VCP-G appear as `/dev/ttyUSB*` or `/dev/ttyACM*`.
+Select the board's port on the boot-mode/COM screen. If the signed-in user
+cannot read and write that device, press **Grant Temporary Access**, approve
+the system authentication dialog, and then press **Start Flashing**. The app
+removes the temporary access after the flashing operation ends or is canceled.
 
 A custom image can be opened with the file selection button or dragged onto the
 image selection area. D3-G and AI-G use `.fai` files, and VCP-G uses `.rom`
@@ -93,8 +106,9 @@ download size, it is compared with the number of bytes actually received. If a
 download is interrupted, the app retries automatically up to two times and, if
 the server supports HTTP Range, resumes from the position already received. If
 it still fails after the automatic retries, you can resume from the error
-screen with **Retry**. Because the official release packages are the trusted
-source, the SHA-256 of the firmware ZIP is not verified.
+screen with **Retry**. The current implementation does not verify the catalog's
+`sha256` value, so the trusted HTTPS host restriction is the package integrity
+boundary in this version.
 
 For both official packages and custom images, FWDN is run only from the
 `tools/fwdn_*` files bundled with the app. For an official package, the
@@ -102,14 +116,22 @@ For both official packages and custom images, FWDN is run only from the
 used. For a custom `.fai` or `.rom`, the boot files in the matching
 `tools/fwdn_*` folder of the app are used.
 
-The remote catalog can be downloaded only as a JSON file from the same official
-host, and the local cache is updated only if every downloadable entry in it also
-uses an official package URL.
+Default and release builds load the OS catalog bundled in the application.
+Development builds can use `--catalog-url` to download a JSON catalog only from
+the same official host. A downloaded catalog is accepted only if every package
+entry also uses an allowed official ZIP URL; a file-backed development catalog
+is updated only after that validation succeeds.
 
 Application and FWDN logs are written to the following location on Windows:
 
 ```text
 %LOCALAPPDATA%\Telechips\TOPST Imager\logs\topst-imager.log
+```
+
+On Linux, the typical location is:
+
+```text
+~/.local/share/Telechips/TOPST Imager/logs/topst-imager.log
 ```
 
 Each log file is up to 5 MB and the five previous logs are rotated and kept. A
@@ -130,7 +152,7 @@ automatically at configure time:
 | Serial port passed to FWDN | COM number, for example `7` | Device node, for example `/dev/ttyUSB0` |
 | FWDN executables | `tools/fwdn_*/fwdn_*.exe` plus `VtcUsbPort.dll` | `tools/fwdn_*/fwdn_*` (no extension) |
 | Package extraction | `tar.exe` (bsdtar, built into Windows) | `bsdtar` or `unzip` |
-| VTC USB driver | Bundled installer (UAC prompt) | Not needed; the app grants temporary serial access |
+| Device access | Bundled VTC driver for D3-G; COM ports use normal Windows access | D3-G uses a udev rule; AI-G/VCP-G can receive temporary per-device ACL access |
 | AI-G console capture | `TopstFwdnPty.exe` (ConPTY helper) | Not built; FWDN runs directly |
 | Output binary | `TOPST Imager.exe` | `topst-imager` |
 
@@ -186,7 +208,10 @@ or the Kitware APT repository). Ubuntu 24.04 ships CMake 3.28.
        libfontconfig1-dev libfreetype6-dev libdbus-1-3 libegl1
    ```
 
-   `unzip` (or `bsdtar`) is also needed at run time to unpack official images.
+   `unzip` (or `bsdtar`) is needed at run time to unpack official images.
+   `policykit-1` provides `pkexec`, and `acl` provides `setfacl`; both are
+   runtime requirements for the in-app **Grant Temporary Access** action used
+   with AI-G and VCP-G.
 
 2. Install Qt 6.12.0 for Linux (`gcc_64`) with the Qt Online Installer, or with
    [aqtinstall](https://github.com/miurahr/aqtinstall):
@@ -243,29 +268,66 @@ image or start flashing.
 
 #### Linux device permissions
 
-The application and FWDN always run as the signed-in user. AI-G and VCP-G
-appear as `/dev/ttyUSB*` or `/dev/ttyACM*`. In flashing step 2, select the COM
-device and choose **Grant Temporary Access**. The app uses the root-owned
-`pkexec` and `setfacl` system executables to add read/write ACL access only for
-the signed-in user. It removes that ACL after FWDN succeeds, fails or is
-canceled. Disconnecting the board also removes the device node and its ACL.
+TOPST Imager and FWDN always run as the signed-in user. Do not start either
+program with `sudo` and do not change a device node to world-writable mode.
 
-This flow requires the `policykit-1` and `acl` packages. Do not run TOPST
-Imager or an FWDN executable with `sudo`.
+AI-G and VCP-G enumerate as USB serial character devices named
+`/dev/ttyUSB*` or `/dev/ttyACM*`. Their boot-mode/COM screens use this flow:
 
-- D3-G is accessed over USB in FWDN mode. Find its IDs with `lsusb` while the
-  board is in Firmware Download Mode, then add a udev rule such as
-  `/etc/udev/rules.d/99-topst.rules`:
+1. Select the port that belongs to the board.
+2. If the selected port is already readable and writable, **Start Flashing**
+   is available immediately.
+3. Otherwise, choose **Grant Temporary Access** and approve the PolicyKit
+   authentication dialog.
+4. After access is verified, **Start Flashing** becomes available.
+
+The permission operation accepts only existing character devices matching
+`/dev/ttyUSB<number>` or `/dev/ttyACM<number>`. The app invokes the trusted,
+root-owned system copies of `pkexec` and `setfacl` to add an ACL entry granting
+read/write access only to the signed-in user's numeric UID. It does not grant
+access to every user and does not execute FWDN as root.
+
+The temporary ACL is removed after FWDN succeeds, fails or is canceled, and
+when the user leaves the flashing screen. If the board is disconnected first,
+the kernel removes its device node, including the ACL. This avoids a permanent
+`dialout` group change and does not require signing out or restarting Linux.
+
+Install the runtime helpers before starting the app:
+
+```bash
+sudo apt-get install policykit-1 acl
+command -v pkexec setfacl
+```
+
+If `pkexec` or `setfacl` is missing, untrusted, or the authentication request
+is canceled, TOPST Imager leaves **Start Flashing** unavailable and displays
+the permission error. Fix the reported problem and choose **Grant Temporary
+Access** again.
+
+- D3-G is accessed directly as a USB device in FWDN mode rather than as a
+  serial port. Its current USB ID is `140e:b201`, as recorded in
+  `data/device-hardware.json`. Add a udev rule such as
+  `/etc/udev/rules.d/99-topst.rules` to grant the active local session access
+  while that device is connected:
 
   ```text
-  SUBSYSTEM=="usb", ATTR{idVendor}=="<vid>", ATTR{idProduct}=="<pid>", MODE="0666"
+  SUBSYSTEM=="usb", ATTR{idVendor}=="140e", ATTR{idProduct}=="b201", TAG+="uaccess"
   ```
 
-  Reload with `sudo udevadm control --reload-rules && sudo udevadm trigger`.
+  Reload the rules, then disconnect and reconnect D3-G in Firmware Download
+  Mode:
+
+  ```bash
+  sudo udevadm control --reload-rules
+  sudo udevadm trigger
+  ```
 
   The VTC driver installation and driver-detection step is Windows-only. On
   Linux x86_64, the D3-G flashing flow starts with the Firmware Download Mode
   guide and then checks the board connection.
+
+  The AI-G/VCP-G temporary serial ACL described above does not replace this
+  D3-G USB udev rule; they are different Linux device interfaces.
 
 - D3-G detection on Linux matches the USB manufacturer/product string against
   `*Telechips*`. If your board reports different strings, add a `hardware_ids`
@@ -279,7 +341,7 @@ Imager or an FWDN executable with `sudo`.
 | `CMAKE_BUILD_TYPE` | none | Use `Release` for distributable builds |
 | `CMAKE_PREFIX_PATH` | none | Qt installation, for example `C:\Qt\6.12.0\mingw_64` |
 | `BUILD_TESTING` | `ON` | Build the CTest suites |
-| `TOPST_ENABLE_DEVELOPER_OPTIONS` | `OFF` | Enable `--live-qml`, `--simulate-device` and `--catalog-url`. Never enable for releases |
+| `TOPST_ENABLE_DEVELOPER_OPTIONS` | `OFF` | Enable `--live-qml`, `--simulate-device`, `--catalog-url`, `--os-list` and `--device-map`. Never enable for releases |
 
 ### Continuous integration
 
@@ -322,14 +384,16 @@ is split into its own QML file by role.
 - `OperatingSystemSelectionPage.qml`: operating system and custom image mode selection
 - `ImageSelectionPage.qml`: version or local image selection and drag and drop
 - `FlashSetupPage.qml`: assembles the flashing steps
-- `FlashPreparationPage.qml`: driver, VCP-G boot mode and AI-G network preparation
-- `FlashConnectionPage.qml`: D3-G/AI-G boot mode and device connection setup
+- `FlashPreparationPage.qml`: D3-G driver and AI-G network preparation
+- `FlashConnectionPage.qml`: D3-G/AI-G/VCP-G boot mode, device detection,
+  serial-port selection and temporary Linux access
 - `FlashProgressPage.qml`: download and image write progress
 - `Sidebar.qml`, `SettingsPopup.qml`: shared navigation and options
 - `Translations.js`: UI text in Korean, English, Japanese, Simplified Chinese,
   Traditional Chinese, Thai and German
 - `AppSettings`: stores the language setting
-- `AppSupport`: copies error details and opens the log folder
+- `AppSupport`: copies error details and opens the log folder, user guide and
+  community page
 - `*Dialog.qml`, `*Button.qml`: reusable dialogs and buttons
 
 Business logic such as flashing commands, downloads, device detection, serial
@@ -359,9 +423,10 @@ cmake --build build/tests --parallel
 ctest --test-dir build/tests --output-on-failure
 ```
 
-The tests are split into security policy, FWDN output parser and QML
-integration behavior. They do not write to a real board, change the network
-configuration or install a driver. GitHub Actions runs the same CTest
+The tests cover license policy, security policy, FWDN output parsing, QML
+integration behavior and rejection of developer-only options in release-style
+builds. They do not write to a real board, change the network configuration,
+grant device access or install a driver. GitHub Actions runs the same CTest
 configuration on Windows and Linux.
 
 ## Repository layout
@@ -372,7 +437,7 @@ deploy/     Windows executable manifest and resources
 drivers/    Driver installer files provided with the app
 images/     Logos and board guide images
 installer/  Inno Setup installer definition and artwork
-LICENSES/   Complete license texts incorporated by the project license
+LICENSE.txt Consolidated project and third-party license notices and texts
 qml/        User interface
 scripts/    Release build scripts
 src/        C++ source code
