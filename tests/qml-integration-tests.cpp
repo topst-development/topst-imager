@@ -777,6 +777,23 @@ void QmlIntegrationTests::d3UsbPermissionGatesFlashing()
     QVERIFY(grant && flash);
     QVERIFY(grant->isVisible());
     QVERIFY(!flash->isEnabled());
+    auto *box = window->findChild<QQuickItem *>("d3RecognitionContent");
+    auto *check = window->findChild<QQuickItem *>("d3CheckAgainButton");
+    QVERIFY(box && check);
+    for (const QString &language : {QStringLiteral("ko"), QStringLiteral("en"),
+             QStringLiteral("ja"), QStringLiteral("zh"), QStringLiteral("tw"),
+             QStringLiteral("th"), QStringLiteral("de")}) {
+        window->setProperty("uiLanguage", language);
+        settle(window);
+        for (auto *button : {grant, check, flash}) {
+            const QPointF topLeft = button->mapToItem(box, QPointF(0, 0));
+            QVERIFY2(topLeft.x() >= 0 && topLeft.y() >= 0,
+                     qPrintable(language + " button starts outside box"));
+            QVERIFY2(topLeft.x() + button->width() <= box->width() + 0.5
+                     && topLeft.y() + button->height() <= box->height() + 0.5,
+                     qPrintable(language + " button extends outside box"));
+        }
+    }
     access->setProperty("selectedPortAccessible", true);
     QCoreApplication::processEvents();
     QVERIFY(!grant->isVisible());

@@ -123,13 +123,15 @@ Item {
             Rectangle {
                 objectName: "d3RecognitionContent"
                 Layout.fillWidth: true
-                Layout.preferredHeight: 158
+                Layout.preferredHeight: Math.max(158, d3RecognitionLayout.implicitHeight + 20)
+                Layout.minimumHeight: Layout.preferredHeight
                 radius: 7
                 color: host.darkMode ? "#202B33" : "#F5F9FC"
                 border.color: host.borderColor
                 border.width: 1
 
                 ColumnLayout {
+                    id: d3RecognitionLayout
                     anchors.fill: parent
                     anchors.margins: 10
                     spacing: 6
@@ -223,6 +225,7 @@ Item {
                         spacing: 8
                         SecondaryActionButton {
                             theme: host
+                            objectName: "d3CheckAgainButton"
                             text: host.t("checkAgain")
                             Layout.preferredWidth: 110
                             Layout.preferredHeight: 34

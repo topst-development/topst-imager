@@ -109,6 +109,7 @@ Dialog {
         PackageManager.cancel();
         Flasher.cancelFlashing();
         SerialPortManager.releaseTemporaryAccess();
+        D3UsbAccess.releaseTemporaryAccess();
         host.preparedDeviceId = "";
         host.preparedWorkDirectory = "";
         host.preparedImageFileName = "";
