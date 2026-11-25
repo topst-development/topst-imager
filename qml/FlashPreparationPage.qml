@@ -39,7 +39,7 @@ Item {
             text: DriverInstaller.busy ? host.t("driverInstalling") : host.t("installDriver")
             enabled: DriverInstaller.available && !DriverInstaller.busy
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: 190
+            Layout.preferredWidth: 220
             Layout.preferredHeight: 40
             onClicked: DriverInstaller.installVtcDriver()
         }
@@ -66,7 +66,7 @@ Item {
             theme: host
             text: host.t("driverComplete")
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: 190
+            Layout.preferredWidth: 220
             Layout.preferredHeight: 40
             onClicked: {
                 host.goToFlashSetupStep(host.selectedDeviceIsD3G ? host.d3BootModeStep : 2);
