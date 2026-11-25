@@ -33,7 +33,9 @@ class SerialPortManager final : public QObject
     Q_PROPERTY(QString errorString READ errorString NOTIFY errorStringChanged)
 
 public:
-    explicit SerialPortManager(QObject *parent = nullptr);
+    enum class DeviceKind { Serial, D3Usb };
+    explicit SerialPortManager(QObject *parent = nullptr,
+                               DeviceKind kind = DeviceKind::Serial);
     ~SerialPortManager() override;
 
     QVariantList ports() const;
@@ -73,6 +75,10 @@ private:
     void clearTemporaryAccess();
     void setErrorString(const QString &message);
 
+    DeviceKind m_kind;
+    int m_usbDeviceFd = -1;
+    QByteArray m_originalUsbAcl;
+    QString m_grantedDeviceIdentity;
     std::unique_ptr<IDeviceBackend> m_backend;
     QVariantList m_ports;
     int m_selectedPortPosition = -1;

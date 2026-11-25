@@ -6,6 +6,7 @@
 #include "IDeviceBackend.h"
 
 #include <QCollator>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
@@ -17,11 +18,57 @@
 
 #ifdef Q_OS_LINUX
 #include <sys/stat.h>
+#include <fcntl.h>
 #include <unistd.h>
 #endif
 
-SerialPortManager::SerialPortManager(QObject *parent)
+namespace {
+QString deviceIdentity(const QString &path)
+{
+#ifdef Q_OS_LINUX
+    struct stat info {};
+    if (::lstat(QFile::encodeName(path).constData(), &info) == 0
+        && S_ISCHR(info.st_mode)) {
+        return QStringLiteral("%1:%2:%3").arg(qulonglong(info.st_dev))
+            .arg(qulonglong(info.st_ino)).arg(qulonglong(info.st_rdev));
+    }
+#else
+    Q_UNUSED(path)
+#endif
+    return {};
+}
+
+QList<SerialPortInfo> d3UsbDevices()
+{
+    QList<SerialPortInfo> devices;
+#ifdef Q_OS_LINUX
+    const QDir root(QStringLiteral("/sys/bus/usb/devices"));
+    for (const auto &entry : root.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        const auto attribute = [&entry](const char *name) {
+            QFile file(entry.filePath() + QLatin1Char('/') + QString::fromLatin1(name));
+            return file.open(QIODevice::ReadOnly) ? file.readAll().trimmed() : QByteArray();
+        };
+        if (attribute("idVendor").toLower() != "140e"
+            || attribute("idProduct").toLower() != "b201")
+            continue;
+        bool busOk = false, deviceOk = false;
+        const int bus = attribute("busnum").toInt(&busOk);
+        const int device = attribute("devnum").toInt(&deviceOk);
+        if (!busOk || !deviceOk || bus < 1 || bus > 999 || device < 1 || device > 127)
+            continue;
+        const QString path = QStringLiteral("/dev/bus/usb/%1/%2")
+            .arg(bus, 3, 10, QLatin1Char('0')).arg(device, 3, 10, QLatin1Char('0'));
+        if (!deviceIdentity(path).isEmpty())
+            devices.append({path, path, QStringLiteral("TOPST D3-G (140e:b201)")});
+    }
+#endif
+    return devices;
+}
+} // namespace
+
+SerialPortManager::SerialPortManager(QObject *parent, DeviceKind kind)
     : QObject(parent)
+    , m_kind(kind)
     , m_backend(createDeviceBackend())
 {
     m_refreshTimer.setInterval(1000);
@@ -55,7 +102,13 @@ SerialPortManager::SerialPortManager(QObject *parent)
     m_refreshTimer.start();
 }
 
-SerialPortManager::~SerialPortManager() = default;
+SerialPortManager::~SerialPortManager()
+{
+#ifdef Q_OS_LINUX
+    if (m_usbDeviceFd >= 0)
+        ::close(m_usbDeviceFd);
+#endif
+}
 
 QVariantList SerialPortManager::ports() const { return m_ports; }
 int SerialPortManager::selectedPortPosition() const
@@ -95,7 +148,13 @@ QString SerialPortManager::errorString() const { return m_errorString; }
 void SerialPortManager::refresh()
 {
     QString scanError;
-    QList<SerialPortInfo> scanned = m_backend->scanSerialPorts(&scanError);
+    QList<SerialPortInfo> scanned = m_kind == DeviceKind::D3Usb
+        ? d3UsbDevices() : m_backend->scanSerialPorts(&scanError);
+    if (m_kind == DeviceKind::D3Usb && !m_permissionOperationBusy
+        && !m_grantedDeviceIdentity.isEmpty()
+        && deviceIdentity(m_grantedPortNumber) != m_grantedDeviceIdentity) {
+        clearTemporaryAccess();
+    }
 
     // Natural order keeps COM3 before COM10 and ttyUSB2 before ttyUSB10.
     QCollator collator;
@@ -134,8 +193,11 @@ void SerialPortManager::refresh()
             break;
         }
     }
-    if (nextPosition < 0 && nextPorts.size() == 1)
+    if (nextPosition < 0 && (nextPorts.size() == 1))
         nextPosition = 0;
+
+    if (m_kind == DeviceKind::D3Usb && nextPorts.size() != 1)
+        nextPosition = -1;
 
     const QString nextName = nextPosition >= 0
         ? nextPorts.at(nextPosition).toMap()
@@ -189,7 +251,7 @@ void SerialPortManager::grantSelectedPortAccess()
     if (m_selectedPortNumber.isEmpty()) {
         emit accessOperationFinished(
             QStringLiteral("grant"), false,
-            QStringLiteral("Select a serial device first."));
+            QStringLiteral("Connect a device first."));
         return;
     }
     updateSelectedPortAccess();
@@ -201,14 +263,14 @@ void SerialPortManager::grantSelectedPortAccess()
     if (!selectedPortIsValidDevice()) {
         emit accessOperationFinished(
             QStringLiteral("grant"), false,
-            QStringLiteral("The selected serial device is not a valid ttyUSB or ttyACM character device."));
+            QStringLiteral("The selected device is not a supported character device."));
         return;
     }
     startAccessOperation(AccessOperation::Grant);
 #else
     emit accessOperationFinished(
         QStringLiteral("grant"), false,
-        QStringLiteral("Temporary serial access is available only on Linux."));
+        QStringLiteral("Temporary device access is available only on Linux."));
 #endif
 }
 
@@ -222,7 +284,9 @@ void SerialPortManager::releaseTemporaryAccess()
     }
     if (!m_temporaryAccessActive)
         return;
-    if (!QFileInfo::exists(m_grantedPortNumber)) {
+    if (!QFileInfo::exists(m_grantedPortNumber)
+        || (m_kind == DeviceKind::D3Usb
+            && deviceIdentity(m_grantedPortNumber) != m_grantedDeviceIdentity)) {
         clearTemporaryAccess();
         updateSelectedPortAccess();
         emit accessOperationFinished(QStringLiteral("release"), true,
@@ -257,6 +321,13 @@ QString SerialPortManager::trustedSystemExecutable(const QString &name) const
 bool SerialPortManager::selectedPortIsValidDevice() const
 {
 #ifdef Q_OS_LINUX
+    if (m_kind == DeviceKind::D3Usb) {
+        for (const auto &device : d3UsbDevices()) {
+            if (device.token == m_selectedPortNumber)
+                return true;
+        }
+        return false;
+    }
     static const QRegularExpression allowedPath(
         QStringLiteral("^/dev/tty(?:USB|ACM)[0-9]+$"));
     if (!allowedPath.match(m_selectedPortNumber).hasMatch())
@@ -296,6 +367,11 @@ void SerialPortManager::startAccessOperation(AccessOperation operation)
     QString port;
     QString userId;
     QStringList setfaclArguments;
+    if (operation == AccessOperation::Grant && !selectedPortIsValidDevice()) {
+        emit accessOperationFinished(QStringLiteral("grant"), false,
+                                     QStringLiteral("The device was disconnected or changed."));
+        return;
+    }
     if (operation == AccessOperation::Grant) {
         port = m_selectedPortNumber;
         userId = QString::number(::geteuid());
@@ -314,8 +390,54 @@ void SerialPortManager::startAccessOperation(AccessOperation operation)
         };
     }
 
+    if (m_kind == DeviceKind::D3Usb) {
+        if (operation == AccessOperation::Grant) {
+            // Pin the validated character device through authentication. Never
+            // grant/revoke access to a different node reusing the same USB address.
+            m_usbDeviceFd = ::open(QFile::encodeName(port).constData(),
+                                  O_PATH | O_NOFOLLOW | O_CLOEXEC);
+            struct stat pinned {}, current {};
+            if (m_usbDeviceFd < 0 || ::fstat(m_usbDeviceFd, &pinned) != 0
+                || ::lstat(QFile::encodeName(port).constData(), &current) != 0
+                || !S_ISCHR(pinned.st_mode) || pinned.st_ino != current.st_ino
+                || pinned.st_dev != current.st_dev || !selectedPortIsValidDevice()) {
+                if (m_usbDeviceFd >= 0) ::close(m_usbDeviceFd);
+                m_usbDeviceFd = -1;
+                emit accessOperationFinished(QStringLiteral("grant"), false,
+                    QStringLiteral("The USB device was disconnected or changed."));
+                return;
+            }
+            m_grantedDeviceIdentity = QStringLiteral("%1:%2:%3")
+                .arg(qulonglong(pinned.st_dev)).arg(qulonglong(pinned.st_ino))
+                .arg(qulonglong(pinned.st_rdev));
+        }
+        const QString pinnedPath = QStringLiteral("/proc/%1/fd/%2")
+            .arg(::getpid()).arg(m_usbDeviceFd);
+        if (operation == AccessOperation::Grant) {
+            const QString getfacl = trustedSystemExecutable(QStringLiteral("getfacl"));
+            QProcess snapshot;
+            snapshot.start(getfacl, {QStringLiteral("--omit-header"),
+                                    QStringLiteral("--numeric"), pinnedPath});
+            if (getfacl.isEmpty() || !snapshot.waitForFinished(3000)
+                || snapshot.exitStatus() != QProcess::NormalExit || snapshot.exitCode() != 0) {
+                ::close(m_usbDeviceFd);
+                m_usbDeviceFd = -1;
+                emit accessOperationFinished(QStringLiteral("grant"), false,
+                    QStringLiteral("Cannot read the USB device ACL. Install the acl package and retry."));
+                return;
+            }
+            m_originalUsbAcl = "# file: " + pinnedPath.toUtf8() + '\n'
+                + snapshot.readAllStandardOutput();
+            setfaclArguments.last() = pinnedPath;
+        } else {
+            // Restore pre-existing user entries and the ACL mask as well.
+            setfaclArguments = {QStringLiteral("--restore=-")};
+        }
+    }
     m_accessOperation = operation;
     if (operation == AccessOperation::Grant) {
+        if (m_kind == DeviceKind::Serial)
+            m_grantedDeviceIdentity = deviceIdentity(port);
         m_grantedPortNumber = port;
         m_grantedUserId = userId;
     }
@@ -323,6 +445,10 @@ void SerialPortManager::startAccessOperation(AccessOperation operation)
     m_accessProcess.setArguments(QStringList{setfacl} + setfaclArguments);
     setPermissionOperationBusy(true);
     m_accessProcess.start();
+    if (m_kind == DeviceKind::D3Usb && operation == AccessOperation::Release) {
+        m_accessProcess.write(m_originalUsbAcl);
+        m_accessProcess.closeWriteChannel();
+    }
 #else
     Q_UNUSED(operation)
 #endif
@@ -340,11 +466,12 @@ void SerialPortManager::finishAccessOperation(bool success,
             m_temporaryAccessActive = true;
             emit temporaryAccessChanged();
         } else {
-            m_grantedPortNumber.clear();
-            m_grantedUserId.clear();
+            clearTemporaryAccess();
         }
         updateSelectedPortAccess();
-        const bool verified = success && m_selectedPortAccessible;
+        const bool verified = success && m_selectedPortAccessible
+            && (m_kind != DeviceKind::D3Usb
+                || deviceIdentity(m_selectedPortNumber) == m_grantedDeviceIdentity);
         const bool releaseAfterGrant = m_releaseRequested || !verified;
         m_releaseRequested = false;
         emit accessOperationFinished(
@@ -352,7 +479,7 @@ void SerialPortManager::finishAccessOperation(bool success,
             verified
                 ? QString()
                 : (details.isEmpty()
-                       ? QStringLiteral("The serial device is still not accessible after setfacl completed.")
+                       ? QStringLiteral("The device is still not accessible after setfacl completed.")
                        : details));
         if (releaseAfterGrant && m_temporaryAccessActive) {
             QTimer::singleShot(
@@ -398,8 +525,16 @@ void SerialPortManager::clearTemporaryAccess()
 {
     if (!m_temporaryAccessActive && m_grantedPortNumber.isEmpty())
         return;
+#ifdef Q_OS_LINUX
+    if (m_usbDeviceFd >= 0) {
+        ::close(m_usbDeviceFd);
+        m_usbDeviceFd = -1;
+    }
+#endif
     m_temporaryAccessActive = false;
     m_grantedPortNumber.clear();
+    m_grantedDeviceIdentity.clear();
+    m_originalUsbAcl.clear();
     m_grantedUserId.clear();
     emit temporaryAccessChanged();
 }

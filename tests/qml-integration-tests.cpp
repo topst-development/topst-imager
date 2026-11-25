@@ -14,6 +14,7 @@
 #include <QMimeData>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQmlComponent>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QSettings>
@@ -40,6 +41,7 @@ struct QmlFixture
     OsCatalog catalog;
     DeviceManager devices{QString(), {QStringLiteral("ai-g")}};
     SerialPortManager serialPorts;
+    SerialPortManager d3UsbAccess{nullptr, SerialPortManager::DeviceKind::D3Usb};
     DriverInstaller driver;
     LocalImageManager images;
     AiNetworkManager aiNetwork;
@@ -55,6 +57,7 @@ struct QmlFixture
         context->setContextProperty("OsCatalog", &catalog);
         context->setContextProperty("DeviceManager", &devices);
         context->setContextProperty("SerialPortManager", &serialPorts);
+        context->setContextProperty("D3UsbAccess", &d3UsbAccess);
         context->setContextProperty("DriverInstaller", &driver);
         context->setContextProperty("LocalImageManager", &images);
         context->setContextProperty("AiNetworkManager", &aiNetwork);
@@ -154,6 +157,8 @@ class QmlIntegrationTests : public QObject
     Q_OBJECT
 
 private slots:
+    void d3UsbAccessRejectsUnselectedDevice();
+    void d3UsbPermissionGatesFlashing();
     void initTestCase();
     void packagedQmlWorkflow();
     void liveQmlLoads();
@@ -710,6 +715,84 @@ void QmlIntegrationTests::liveQmlLoads()
     QVERIFY(!fixture.engine.rootObjects().isEmpty());
     QVERIFY(qobject_cast<QQuickWindow *>(
         fixture.engine.rootObjects().first()));
+}
+
+void QmlIntegrationTests::d3UsbAccessRejectsUnselectedDevice()
+{
+    SerialPortManager access(nullptr, SerialPortManager::DeviceKind::D3Usb);
+    // Invalid selections cannot redirect a privileged command to an arbitrary path.
+    access.selectPortAt(-1);
+    access.selectPortAt(1000000);
+    if (access.ports().isEmpty()) {
+        QVERIFY(!access.selectedPortAccessible());
+        QSignalSpy result(&access, &SerialPortManager::accessOperationFinished);
+        access.grantSelectedPortAccess();
+        QCOMPARE(result.size(), 1);
+        QVERIFY(!result.first().at(1).toBool());
+        QVERIFY(!access.permissionOperationBusy());
+        QVERIFY(!access.temporaryAccessActive());
+    }
+    access.releaseTemporaryAccess();
+}
+
+void QmlIntegrationTests::d3UsbPermissionGatesFlashing()
+{
+    QmlFixture fixture;
+    DeviceManager d3Device(QString(), {QStringLiteral("d3-g")});
+    QQmlComponent mock(&fixture.engine);
+    mock.setData(R"(
+        import QtQml
+        QtObject {
+            property bool permissionSetupSupported: true
+            property bool selectedPortAccessible: false
+            property bool permissionOperationBusy: false
+            property string selectedPortNumber: "/dev/bus/usb/001/010"
+            property var ports: [{}]
+            property string errorString: ""
+            signal accessOperationFinished(string operation, bool success, string details)
+            function refresh() {}
+            function releaseTemporaryAccess() {}
+            function grantSelectedPortAccess() {}
+        }
+    )", QUrl());
+    QScopedPointer<QObject> access(mock.create());
+    QVERIFY2(access, qPrintable(mock.errorString()));
+    fixture.engine.rootContext()->setContextProperty("D3UsbAccess", access.data());
+    fixture.engine.rootContext()->setContextProperty("DeviceManager", &d3Device);
+    fixture.engine.load(QUrl(QStringLiteral("qrc:/qt/qml/TopstTest/qml/main.qml")));
+    QVERIFY(!fixture.engine.rootObjects().isEmpty());
+    auto *window = qobject_cast<QQuickWindow *>(fixture.engine.rootObjects().first());
+    QVERIFY(window);
+    const auto boards = fixture.catalog.devices();
+    for (int i = 0; i < boards.size(); ++i) {
+        if (boards.at(i).toMap().value("device_id").toString() == "d3-g")
+            window->setProperty("selectedDeviceIndex", i);
+    }
+    QMetaObject::invokeMethod(window, "goToMainStep", Q_ARG(QVariant, QVariant(3)));
+    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
+        Q_ARG(QVariant, window->property("d3BootModeStep")));
+    settle(window);
+    auto *grant = window->findChild<QQuickItem *>("d3PermissionButton");
+    auto *flash = window->findChild<QQuickItem *>("d3FlashButton");
+    QVERIFY(grant && flash);
+    QVERIFY(grant->isVisible());
+    QVERIFY(!flash->isEnabled());
+    access->setProperty("selectedPortAccessible", true);
+    QCoreApplication::processEvents();
+    QVERIFY(!grant->isVisible());
+    QVERIFY(flash->isEnabled());
+    access->setProperty("permissionOperationBusy", true);
+    QCoreApplication::processEvents();
+    QVERIFY(!flash->isEnabled());
+    access->setProperty("permissionOperationBusy", false);
+    access->setProperty("selectedPortAccessible", false);
+    access->setProperty("permissionSetupSupported", false);
+    QCoreApplication::processEvents();
+    QVERIFY(!grant->isVisible());
+    QVERIFY(flash->isEnabled());
+    // Destroy the root before the context objects referenced by its bindings.
+    fixture.engine.clearComponentCache();
+    delete window;
 }
 
 QTEST_MAIN(QmlIntegrationTests)

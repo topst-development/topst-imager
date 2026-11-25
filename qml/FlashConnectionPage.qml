@@ -171,6 +171,53 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                     }
 
+                    ColumnLayout {
+                        visible: D3UsbAccess.permissionSetupSupported
+                            && recognitionPage.boardConnected
+                            && !D3UsbAccess.selectedPortAccessible
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Text {
+                            visible: D3UsbAccess.ports.length > 1
+                            text: host.t("linuxD3SingleDevice")
+                            color: host.dangerColor
+                            font.pixelSize: 11
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+
+                        Text {
+                            visible: D3UsbAccess.selectedPortNumber.length > 0
+                            text: host.t("linuxPermissionRequired").replace(
+                                "%1", D3UsbAccess.selectedPortNumber)
+                            color: host.dangerColor
+                            font.pixelSize: 11
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 34
+
+                            SecondaryActionButton {
+                                theme: host
+                                objectName: "d3PermissionButton"
+                                text: D3UsbAccess.permissionOperationBusy
+                                    ? host.t("permissionConfiguring")
+                                    : host.t("configurePermissions")
+                                enabled: D3UsbAccess.selectedPortNumber.length > 0
+                                    && !D3UsbAccess.permissionOperationBusy
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: 170
+                                height: 34
+                                onClicked: D3UsbAccess.grantSelectedPortAccess()
+                            }
+                        }
+                    }
                     RowLayout {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: 8
@@ -183,8 +230,12 @@ Item {
                         }
                         PrimaryActionButton {
                             theme: host
+                            objectName: "d3FlashButton"
                             text: host.t("startFlash")
                             enabled: recognitionPage.boardConnected
+                                && (!D3UsbAccess.permissionSetupSupported
+                                    || (D3UsbAccess.selectedPortAccessible
+                                        && !D3UsbAccess.permissionOperationBusy))
                             Layout.preferredWidth: 130
                             Layout.preferredHeight: 34
                             onClicked: host.beginFlashPipeline()

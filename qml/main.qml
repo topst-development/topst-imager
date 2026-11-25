@@ -140,8 +140,10 @@ Window {
 
     function goToMainStep(step) {
         const nextStep = Math.max(0, Math.min(4, step));
-        if (currentStep === 3 && nextStep !== 3)
+        if (currentStep === 3 && nextStep !== 3) {
             SerialPortManager.releaseTemporaryAccess();
+            D3UsbAccess.releaseTemporaryAccess();
+        }
         if (nextStep !== 3)
             reusePreparedFlash = false;
         currentStep = nextStep;
@@ -197,6 +199,10 @@ Window {
             && !SerialPortManager.selectedPortAccessible) {
             return;
         }
+        D3UsbAccess.refresh();
+        if (selectedDeviceIsD3G && D3UsbAccess.permissionSetupSupported
+            && (!D3UsbAccess.selectedPortAccessible || D3UsbAccess.permissionOperationBusy))
+            return;
         Flasher.resetState();
         goToFlashSetupStep(appWindow.selectedDeviceFlashStepCount);
 
@@ -234,6 +240,13 @@ Window {
             return;
         }
 
+        D3UsbAccess.refresh();
+        if (normalizedDeviceId === "d3-g" && D3UsbAccess.permissionSetupSupported
+            && (!D3UsbAccess.selectedPortAccessible || D3UsbAccess.permissionOperationBusy)) {
+            reusePreparedFlash = true;
+            goToFlashSetupStep(d3BootModeStep);
+            return;
+        }
         Flasher.startFlashing(preparedDeviceId, preparedWorkDirectory, preparedImageFileName, (preparedDeviceId.toLowerCase() === "ai-g" || preparedDeviceId.toLowerCase() === "vcp-g") ? SerialPortManager.selectedPortNumber : "");
     }
 
@@ -582,6 +595,7 @@ Window {
 
         function onPreparationFailed(message) {
             SerialPortManager.releaseTemporaryAccess();
+            D3UsbAccess.releaseTemporaryAccess();
             appWindow.showOperationError(
                 message, PackageManager.canRetry ? "package" : "",
                 2, -1, "");
@@ -599,15 +613,17 @@ Window {
                 appWindow.reusePreparedFlash = false;
                 appWindow.goToMainStep(4);
             } else {
-                const needsTemporarySerialAccess =
+                const needsTemporaryDeviceAccess =
                     SerialPortManager.permissionSetupSupported
                     && (appWindow.selectedDeviceIsAiG
-                        || appWindow.selectedDeviceIsVcpG);
+                        || appWindow.selectedDeviceIsVcpG
+                        || appWindow.selectedDeviceIsD3G);
                 appWindow.showOperationError(
                     message,
-                    needsTemporarySerialAccess ? "" : "flash",
-                    needsTemporarySerialAccess ? 3 : 2,
-                    needsTemporarySerialAccess ? 2 : -1,
+                    needsTemporaryDeviceAccess ? "" : "flash",
+                    needsTemporaryDeviceAccess ? 3 : 2,
+                    needsTemporaryDeviceAccess
+                        ? (appWindow.selectedDeviceIsD3G ? appWindow.d3BootModeStep : 2) : -1,
                     "");
             }
         }
@@ -724,6 +740,27 @@ Window {
             if (SerialPortManager.errorString.length > 0)
                 appWindow.showOperationError(
                     SerialPortManager.errorString, "", -1, -1, "");
+        }
+    }
+
+    Connections {
+        target: D3UsbAccess
+
+        function onAccessOperationFinished(operation, success, details) {
+            if (success)
+                return;
+            let title = operation === "release"
+                ? appWindow.t("linuxPermissionReleaseFailed")
+                : appWindow.t("linuxPermissionSetupFailed");
+            if (details && details.length > 0)
+                title += "\n\n" + details;
+            appWindow.showOperationError(title, "", -1, -1, "");
+        }
+
+        function onErrorStringChanged() {
+            if (D3UsbAccess.errorString.length > 0)
+                appWindow.showOperationError(
+                    D3UsbAccess.errorString, "", -1, -1, "");
         }
     }
 

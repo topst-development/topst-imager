@@ -112,6 +112,7 @@ int main(int argc, char *argv[])
     OsCatalog osCatalog(catalogFile);
     DeviceManager deviceManager(deviceMappingFile, simulatedDeviceIds);
     SerialPortManager serialPortManager;
+    SerialPortManager d3UsbAccess(nullptr, SerialPortManager::DeviceKind::D3Usb);
     DriverInstaller driverInstaller;
     LocalImageManager localImageManager;
     AiNetworkManager aiNetworkManager;
@@ -138,6 +139,12 @@ int main(int argc, char *argv[])
         &fwdnManager, &FwdnManager::flashingCanceled,
         &serialPortManager,
         &SerialPortManager::releaseTemporaryAccess);
+    QObject::connect(&fwdnManager, &FwdnManager::flashingFinished,
+                     &d3UsbAccess, [&d3UsbAccess](bool, const QString &) {
+        d3UsbAccess.releaseTemporaryAccess();
+    });
+    QObject::connect(&fwdnManager, &FwdnManager::flashingCanceled,
+                     &d3UsbAccess, &SerialPortManager::releaseTemporaryAccess);
 #ifdef TOPST_ENABLE_DEVELOPER_OPTIONS
     if (catalogUrlOption >= 0
         && catalogUrlOption + 1 < arguments.size()) {
@@ -155,6 +162,7 @@ int main(int argc, char *argv[])
         "DeviceManager", &deviceManager);
     engine.rootContext()->setContextProperty(
         "SerialPortManager", &serialPortManager);
+    engine.rootContext()->setContextProperty("D3UsbAccess", &d3UsbAccess);
     engine.rootContext()->setContextProperty(
         "DriverInstaller", &driverInstaller);
     engine.rootContext()->setContextProperty(

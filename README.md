@@ -328,30 +328,27 @@ is canceled, TOPST Imager leaves **Start Flashing** unavailable and displays
 the permission error. Fix the reported problem and choose **Grant Temporary
 Access** again.
 
-- D3-G is accessed directly as a USB device in FWDN mode rather than as a
-  serial port. Its current USB ID is `140e:b201`, as recorded in
-  `data/device-hardware.json`. Add a udev rule such as
-  `/etc/udev/rules.d/99-topst.rules` to grant the active local session access
-  while that device is connected:
+- D3-G uses a direct USB device (`140e:b201`) instead of a serial port.
+  On Linux its boot-mode/board-detection screen checks read/write access to
+  `/dev/bus/usb/<bus>/<device>`. If access is missing, choose **Grant Temporary
+  Access** and approve system authentication. The app uses `pkexec` and
+  `setfacl` to grant access only to the signed-in user, without running Imager
+  or FWDN as root. Existing device ownership and global permissions are kept.
+  Access is removed after flashing succeeds, fails or is canceled, or when
+  leaving setup. Disconnecting the board removes the device node and its ACL;
+  reconnecting may require granting access again. If multiple D3-G boards are
+  connected, disconnect the others before flashing (FWDN selects its USB target).
+  Already-accessible devices need no authentication.
+
+  For an optional persistent desktop-session rule, use
+  `/etc/udev/rules.d/70-topst.rules` (before `73-seat-late.rules`):
 
   ```text
   SUBSYSTEM=="usb", ATTR{idVendor}=="140e", ATTR{idProduct}=="b201", TAG+="uaccess"
   ```
 
-  Reload the rules, then disconnect and reconnect D3-G in Firmware Download
-  Mode:
-
-  ```bash
-  sudo udevadm control --reload-rules
-  sudo udevadm trigger
-  ```
-
-  The VTC driver installation and driver-detection step is Windows-only. On
-  Linux x86_64, the D3-G flashing flow starts with the Firmware Download Mode
-  guide and then checks the board connection.
-
-  The AI-G/VCP-G temporary serial ACL described above does not replace this
-  D3-G USB udev rule; they are different Linux device interfaces.
+  Reload udev rules and reconnect the board after changing the rule. This is
+  optional; the in-app temporary access flow requires no udev rule.
 
 - D3-G detection on Linux matches the USB manufacturer/product string against
   `*Telechips*`. If your board reports different strings, add a `hardware_ids`
