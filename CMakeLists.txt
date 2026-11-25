@@ -278,6 +278,7 @@ if(UNIX AND NOT APPLE AND TOPST_PACKAGE_DEB)
     qt_generate_deploy_qml_app_script(
         TARGET TopstImager
         OUTPUT_SCRIPT topst_deploy_script
+        NO_TRANSLATIONS
         INCLUDE_PLUGINS qoffscreen
     )
     install(SCRIPT ${topst_deploy_script})
