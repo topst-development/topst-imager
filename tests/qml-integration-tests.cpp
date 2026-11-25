@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 
 #include <QtTest>
+#include "AppVersion.h"
 
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
@@ -167,7 +168,7 @@ private slots:
 void QmlIntegrationTests::initTestCase()
 {
     QCoreApplication::setApplicationName(QStringLiteral("TOPST Imager Tests"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(TOPST_IMAGER_VERSION));
     QCoreApplication::setOrganizationName(QStringLiteral("Telechips"));
     QSettings().clear();
     QImageReader::setAllocationLimit(384);
@@ -187,7 +188,7 @@ void QmlIntegrationTests::packagedQmlWorkflow()
 
     QCOMPARE(window->width(), 910);
     QCOMPARE(window->height(), 610);
-    QCOMPARE(window->title(), QStringLiteral("TOPST Imager v0.1.0"));
+    QCOMPARE(window->title(), QStringLiteral("TOPST Imager v") + QStringLiteral(TOPST_IMAGER_VERSION));
 
     window->setProperty("uiLanguage", QStringLiteral("en"));
     QCoreApplication::processEvents();

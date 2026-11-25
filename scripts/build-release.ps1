@@ -22,7 +22,12 @@ $cmakeLists = Get-Content -LiteralPath (Join-Path $projectRoot "CMakeLists.txt")
 if ($cmakeLists -notmatch 'project\(TopstImager VERSION ([0-9]+\.[0-9]+\.[0-9]+)') {
     throw "Cannot find the application version in CMakeLists.txt."
 }
-$appVersion = $Matches[1]
+$appNumericVersion = $Matches[1]
+$versionSuffix = ""
+if ($cmakeLists -match 'set\(TOPST_VERSION_SUFFIX "([^"]*)"\)') {
+    $versionSuffix = $Matches[1]
+}
+$appVersion = "$appNumericVersion$versionSuffix"
 
 foreach ($requiredTool in @($CMakePath, $windeployQt)) {
     if (-not (Test-Path -LiteralPath $requiredTool)) {
@@ -165,6 +170,7 @@ try {
         & $InnoSetupPath `
             "/Qp" `
             "/DAppVersion=$appVersion" `
+            "/DAppNumericVersion=$appNumericVersion" `
             "/DDistDir=$distDirectory" `
             "/DOutputDir=$releaseDirectory" `
             "/DIconFile=$(Join-Path $projectRoot 'images\topstlogo.ico')" `

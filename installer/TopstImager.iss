@@ -2,7 +2,11 @@
 ; SPDX-License-Identifier: LGPL-3.0-only
 
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.9.0-b"
+#endif
+
+#ifndef AppNumericVersion
+  #define AppNumericVersion "0.9.0"
 #endif
 
 #ifndef DistDir
@@ -64,8 +68,10 @@ UsePreviousTasks=yes
 VersionInfoCompany=Telechips
 VersionInfoDescription=TOPST Imager Setup
 VersionInfoProductName=TOPST Imager
-VersionInfoProductVersion={#AppVersion}
-VersionInfoVersion={#AppVersion}
+VersionInfoProductVersion={#AppNumericVersion}
+VersionInfoVersion={#AppNumericVersion}
+VersionInfoProductTextVersion={#AppVersion}
+VersionInfoTextVersion={#AppVersion}
 VersionInfoOriginalFileName=TOPST Imager.exe
 
 [Languages]
@@ -104,6 +110,7 @@ Name: "{autodesktop}\TOPST Imager"; Filename: "{app}\{#AppExeName}"; Tasks: desk
 
 [Registry]
 Root: HKCU; Subkey: "Software\TOPST\TopstImager"; ValueType: string; ValueName: "InstallDir"; ValueData: "{app}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\TOPST\TopstImager"; ValueType: string; ValueName: "Version"; ValueData: "{#AppVersion}"; Flags: uninsdeletekey
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
@@ -134,10 +141,16 @@ var
   Build: Word;
   ApplicationPath: String;
   WindowTitle: String;
+  InstalledVersion: String;
 begin
   Result := 0;
   ApplicationPath := AddBackslash(InstallDirectory) + '{#AppExeName}';
-  if GetVersionComponents(ApplicationPath, Major, Minor, Revision, Build) then
+  if RegQueryStringValue(HKCU, 'Software\TOPST\TopstImager',
+       'Version', InstalledVersion) and (InstalledVersion <> '') then
+    Result := FindWindowByWindowName('TOPST Imager v' + InstalledVersion);
+
+  if (Result = 0) and
+     GetVersionComponents(ApplicationPath, Major, Minor, Revision, Build) then
   begin
     WindowTitle := Format('TOPST Imager v%d.%d.%d', [Major, Minor, Revision]);
     Result := FindWindowByWindowName(WindowTitle);

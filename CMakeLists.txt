@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 
 cmake_minimum_required(VERSION 3.25)
-project(TopstImager VERSION 0.1.0 LANGUAGES CXX)
+project(TopstImager VERSION 0.9.0 LANGUAGES CXX)
+
+# Keep the numeric version valid for CMake and Windows version resources.
+set(TOPST_VERSION_SUFFIX "-b")
+set(TOPST_APP_VERSION "${PROJECT_VERSION}${TOPST_VERSION_SUFFIX}")
 
 include(CTest)
 
@@ -291,9 +295,11 @@ if(UNIX AND NOT APPLE AND TOPST_PACKAGE_DEB)
     set(CPACK_PACKAGE_VENDOR "Telechips Inc.")
     set(CPACK_PACKAGE_CONTACT "Telechips Inc.")
     set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "TOPST board image and firmware installer")
-    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+    set(CPACK_PACKAGE_VERSION "${TOPST_APP_VERSION}")
     set(CPACK_PACKAGING_INSTALL_PREFIX "/opt/topst-imager")
     set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
+    # Debian sorts a tilde prerelease before the corresponding stable release.
+    string(REPLACE "-" "~" CPACK_DEBIAN_PACKAGE_VERSION "${TOPST_APP_VERSION}")
     set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
     set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
     set(CPACK_DEBIAN_PACKAGE_DEPENDS "unzip, acl, policykit-1, libxcb-cursor0")
@@ -301,9 +307,9 @@ if(UNIX AND NOT APPLE AND TOPST_PACKAGE_DEB)
 elseif(UNIX AND NOT APPLE)
     set(CPACK_GENERATOR TGZ)
     set(CPACK_PACKAGE_NAME "topst-imager")
-    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+    set(CPACK_PACKAGE_VERSION "${TOPST_APP_VERSION}")
     set(CPACK_PACKAGE_FILE_NAME
-        "TOPST-Imager-${PROJECT_VERSION}-Linux-${CMAKE_SYSTEM_PROCESSOR}")
+        "TOPST-Imager-${TOPST_APP_VERSION}-Linux-${CMAKE_SYSTEM_PROCESSOR}")
     set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
     include(CPack)
 endif()
@@ -382,6 +388,7 @@ if(BUILD_TESTING)
     )
     target_include_directories(TopstQmlIntegrationTests PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${CMAKE_CURRENT_BINARY_DIR}/generated"
     )
     target_link_libraries(TopstQmlIntegrationTests PRIVATE
         Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::Test

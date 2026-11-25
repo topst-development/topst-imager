@@ -25,11 +25,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Telechips\0"
             VALUE "FileDescription", "TOPST Imager\0"
-            VALUE "FileVersion", "@PROJECT_VERSION@\0"
+            VALUE "FileVersion", "@TOPST_APP_VERSION@\0"
             VALUE "InternalName", "TOPST Imager\0"
             VALUE "OriginalFilename", "TOPST Imager.exe\0"
             VALUE "ProductName", "TOPST Imager\0"
-            VALUE "ProductVersion", "@PROJECT_VERSION@\0"
+            VALUE "ProductVersion", "@TOPST_APP_VERSION@\0"
         END
     END
     BLOCK "VarFileInfo"
