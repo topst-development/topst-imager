@@ -43,7 +43,6 @@ int main(int argc, char *argv[])
     // Board PNGs need about 308 MiB while Qt decodes them before scaling.
     QImageReader::setAllocationLimit(384);
     app.setWindowIcon(QIcon(":/images/topstlogo.ico"));
-    QQmlApplicationEngine engine;
 
     const QStringList arguments = app.arguments();
     int liveOption = -1;
@@ -119,6 +118,10 @@ int main(int argc, char *argv[])
     PackageManager packageManager;
     AppSettings appSettings;
     AppSupport appSupport;
+
+    // Locals are destroyed in reverse order: tear down QML bindings before
+    // any of the C++ objects exposed through the root context are destroyed.
+    QQmlApplicationEngine engine;
 
     QObject::connect(
         &fwdnManager, &FwdnManager::flashingFinished,
