@@ -132,16 +132,13 @@ int main(int argc, char *argv[])
     QObject::connect(
         &fwdnManager, &FwdnManager::flashingCanceled,
         &packageManager, &PackageManager::cleanupPreparedPackage);
-    // All boards retain access for the full FWDN queue and release it on
-    // the same terminal signals. D3-G uses USB ACLs; AI-G/VCP-G use serial ACLs.
-    for (SerialPortManager *access : {&serialPortManager, &d3UsbAccess}) {
-        QObject::connect(&fwdnManager, &FwdnManager::flashingFinished,
-                         access, [access](bool, const QString &) {
-            access->releaseTemporaryAccess();
-        });
-        QObject::connect(&fwdnManager, &FwdnManager::flashingCanceled,
-                         access, &SerialPortManager::releaseTemporaryAccess);
-    }
+    // AI-G/VCP-G use temporary serial ACLs. D3-G access is managed by udev.
+    QObject::connect(&fwdnManager, &FwdnManager::flashingFinished,
+                     &serialPortManager, [&serialPortManager](bool, const QString &) {
+        serialPortManager.releaseTemporaryAccess();
+    });
+    QObject::connect(&fwdnManager, &FwdnManager::flashingCanceled,
+                     &serialPortManager, &SerialPortManager::releaseTemporaryAccess);
 #ifdef TOPST_ENABLE_DEVELOPER_OPTIONS
     if (catalogUrlOption >= 0
         && catalogUrlOption + 1 < arguments.size()) {

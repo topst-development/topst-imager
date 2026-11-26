@@ -1,0 +1,16 @@
+#!/bin/sh
+# Copyright (C) 2026 Telechips Inc.
+# SPDX-License-Identifier: LGPL-3.0-only
+
+set -e
+case "${1:-}" in
+    configure|abort-upgrade|abort-remove|abort-deconfigure)
+        if command -v udevadm >/dev/null 2>&1 && [ -d /run/udev ]; then
+            udevadm control --reload-rules || true
+            udevadm trigger --action=change --subsystem-match=usb \
+                --attr-match=idVendor=140e --attr-match=idProduct=b201 || true
+            udevadm settle --timeout=10 || true
+        fi
+        ;;
+esac
+exit 0

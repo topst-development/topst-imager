@@ -76,8 +76,6 @@ private:
     void setErrorString(const QString &message);
 
     DeviceKind m_kind;
-    int m_usbDeviceFd = -1;
-    QByteArray m_originalUsbAcl;
     QString m_grantedDeviceIdentity;
     std::unique_ptr<IDeviceBackend> m_backend;
     QVariantList m_ports;

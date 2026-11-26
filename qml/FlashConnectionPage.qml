@@ -192,32 +192,13 @@ Item {
 
                         Text {
                             visible: D3UsbAccess.selectedPortNumber.length > 0
-                            text: host.t("linuxPermissionRequired").replace(
-                                "%1", D3UsbAccess.selectedPortNumber)
+                            objectName: "d3AccessHint"
+                            text: host.t("linuxD3UdevRequired")
                             color: host.dangerColor
                             font.pixelSize: 11
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                             horizontalAlignment: Text.AlignHCenter
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 34
-
-                            SecondaryActionButton {
-                                theme: host
-                                objectName: "d3PermissionButton"
-                                text: D3UsbAccess.permissionOperationBusy
-                                    ? host.t("permissionConfiguring")
-                                    : host.t("configurePermissions")
-                                enabled: D3UsbAccess.selectedPortNumber.length > 0
-                                    && !D3UsbAccess.permissionOperationBusy
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                width: 170
-                                height: 34
-                                onClicked: D3UsbAccess.grantSelectedPortAccess()
-                            }
                         }
                     }
                     RowLayout {
@@ -229,7 +210,10 @@ Item {
                             text: host.t("checkAgain")
                             Layout.preferredWidth: 110
                             Layout.preferredHeight: 34
-                            onClicked: DeviceManager.refresh()
+                            onClicked: {
+                                DeviceManager.refresh();
+                                D3UsbAccess.refresh();
+                            }
                         }
                         PrimaryActionButton {
                             theme: host

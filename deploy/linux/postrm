@@ -1,0 +1,55 @@
+#!/bin/sh
+# Copyright (C) 2026 Telechips Inc.
+# SPDX-License-Identifier: LGPL-3.0-only
+
+set -e
+case "${1:-}" in
+    remove|disappear) ;;
+    purge) exit 0 ;; # dpkg purges an installed package via remove first.
+                      # Do not revoke ACLs created after an earlier removal.
+    *) exit 0 ;; # An upgrade must leave the new package's rule intact.
+esac
+
+if ! command -v udevadm >/dev/null 2>&1 || [ ! -d /run/udev ]; then
+    exit 0
+fi
+udevadm control --reload-rules || true
+
+for device in /sys/bus/usb/devices/*; do
+    [ -r "$device/idVendor" ] && [ -r "$device/idProduct" ] || continue
+    [ "$(cat "$device/idVendor")" = 140e ] || continue
+    [ "$(cat "$device/idProduct")" = b201 ] || continue
+    properties=$(udevadm info --query=property --path="$device" 2>/dev/null) || continue
+    # Only clean nodes to which this package actually applied its rule.
+    printf '%s\n' "$properties" | grep -qx 'TOPST_IMAGER_UACCESS=1' || continue
+    node=$(printf '%s\n' "$properties" | sed -n 's/^DEVNAME=//p')
+    case "$node" in /dev/bus/usb/[0-9][0-9][0-9]/[0-9][0-9][0-9]) ;; *) continue ;; esac
+    [ -c "$node" ] || continue
+    # Pin the old node: a disconnect must not redirect cleanup to a new device.
+    (
+        exec 3< "$node" || exit 0
+        udevadm trigger --action=change "$device" || exit 0
+        udevadm settle --timeout=10 || true
+        properties=$(udevadm info --query=property --path="$device" 2>/dev/null) || exit 0
+        [ -r "$device/idVendor" ] && [ -r "$device/idProduct" ] || exit 0
+        [ "$(cat "$device/idVendor")" = 140e ] || exit 0
+        [ "$(cat "$device/idProduct")" = b201 ] || exit 0
+        [ "$(printf '%s\n' "$properties" | sed -n 's/^DEVNAME=//p')" = "$node" ] || exit 0
+        [ "$(stat -Lc '%d:%i:%r' /proc/self/fd/3)" = "$(stat -Lc '%d:%i:%r' "$node")" ] || exit 0
+        # Respect an administrator's independent uaccess rule.
+        # Without current-tag metadata, leave ACLs alone rather than guess.
+        printf '%s\n' "$properties" | grep -q '^CURRENT_TAGS=' || exit 0
+        tags=$(printf '%s\n' "$properties" | sed -n 's/^CURRENT_TAGS=//p')
+        case "$tags" in *:uaccess:*) exit 0 ;; esac
+        if command -v getfacl >/dev/null 2>&1 && command -v setfacl >/dev/null 2>&1; then
+            # logind manages named user ACLs; retain base permissions and group ACLs.
+            users=$(getfacl --omit-header --numeric /proc/self/fd/3 2>/dev/null |
+                awk -F: '$1 == "user" && $2 ~ /^[0-9]+$/ { print "u:" $2 }' |
+                paste -sd, -)
+            if [ -n "$users" ]; then
+                setfacl --no-mask --remove="$users" /proc/self/fd/3 || true
+            fi
+        fi
+    ) || true
+done
+exit 0

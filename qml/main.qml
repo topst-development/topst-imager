@@ -142,7 +142,6 @@ Window {
         const nextStep = Math.max(0, Math.min(4, step));
         if (currentStep === 3 && nextStep !== 3) {
             SerialPortManager.releaseTemporaryAccess();
-            D3UsbAccess.releaseTemporaryAccess();
         }
         if (nextStep !== 3)
             reusePreparedFlash = false;
@@ -595,7 +594,6 @@ Window {
 
         function onPreparationFailed(message) {
             SerialPortManager.releaseTemporaryAccess();
-            D3UsbAccess.releaseTemporaryAccess();
             appWindow.showOperationError(
                 message, PackageManager.canRetry ? "package" : "",
                 2, -1, "");

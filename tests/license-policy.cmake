@@ -62,11 +62,15 @@ file(GLOB_RECURSE licensed_sources
     "${TOPST_SOURCE_DIR}/qml/*.js"
     "${TOPST_SOURCE_DIR}/tests/*.cpp"
     "${TOPST_SOURCE_DIR}/tests/*.cmake"
+    "${TOPST_SOURCE_DIR}/tests/*.py"
     "${TOPST_SOURCE_DIR}/scripts/*.ps1"
     "${TOPST_SOURCE_DIR}/scripts/*.cmd"
     "${TOPST_SOURCE_DIR}/installer/*.iss"
     "${TOPST_SOURCE_DIR}/deploy/*.in"
     "${TOPST_SOURCE_DIR}/deploy/*.manifest"
+    "${TOPST_SOURCE_DIR}/deploy/linux/*.rules"
+    "${TOPST_SOURCE_DIR}/deploy/linux/postinst"
+    "${TOPST_SOURCE_DIR}/deploy/linux/postrm"
     "${TOPST_SOURCE_DIR}/.github/workflows/*.yml"
 )
 list(APPEND licensed_sources "${TOPST_SOURCE_DIR}/CMakeLists.txt")

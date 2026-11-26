@@ -18,7 +18,6 @@
 
 #ifdef Q_OS_LINUX
 #include <sys/stat.h>
-#include <fcntl.h>
 #include <unistd.h>
 #endif
 
@@ -102,13 +101,7 @@ SerialPortManager::SerialPortManager(QObject *parent, DeviceKind kind)
     m_refreshTimer.start();
 }
 
-SerialPortManager::~SerialPortManager()
-{
-#ifdef Q_OS_LINUX
-    if (m_usbDeviceFd >= 0)
-        ::close(m_usbDeviceFd);
-#endif
-}
+SerialPortManager::~SerialPortManager() = default;
 
 QVariantList SerialPortManager::ports() const { return m_ports; }
 int SerialPortManager::selectedPortPosition() const
@@ -150,12 +143,6 @@ void SerialPortManager::refresh()
     QString scanError;
     QList<SerialPortInfo> scanned = m_kind == DeviceKind::D3Usb
         ? d3UsbDevices() : m_backend->scanSerialPorts(&scanError);
-    if (m_kind == DeviceKind::D3Usb && !m_permissionOperationBusy
-        && !m_grantedDeviceIdentity.isEmpty()
-        && deviceIdentity(m_grantedPortNumber) != m_grantedDeviceIdentity) {
-        clearTemporaryAccess();
-    }
-
     // Natural order keeps COM3 before COM10 and ttyUSB2 before ttyUSB10.
     QCollator collator;
     collator.setNumericMode(true);
@@ -246,6 +233,12 @@ void SerialPortManager::selectPortAt(int position)
 void SerialPortManager::grantSelectedPortAccess()
 {
 #ifdef Q_OS_LINUX
+    if (m_kind == DeviceKind::D3Usb) {
+        emit accessOperationFinished(QStringLiteral("grant"), false,
+            QStringLiteral("D3-G access is managed by the installed udev rule. "
+                           "Reconnect the board in an active local desktop session."));
+        return;
+    }
     if (m_permissionOperationBusy)
         return;
     if (m_selectedPortNumber.isEmpty()) {
@@ -284,9 +277,7 @@ void SerialPortManager::releaseTemporaryAccess()
     }
     if (!m_temporaryAccessActive)
         return;
-    if (!QFileInfo::exists(m_grantedPortNumber)
-        || (m_kind == DeviceKind::D3Usb
-            && deviceIdentity(m_grantedPortNumber) != m_grantedDeviceIdentity)) {
+    if (!QFileInfo::exists(m_grantedPortNumber)) {
         clearTemporaryAccess();
         updateSelectedPortAccess();
         emit accessOperationFinished(QStringLiteral("release"), true,
@@ -391,54 +382,9 @@ void SerialPortManager::startAccessOperation(AccessOperation operation)
         };
     }
 
-    if (m_kind == DeviceKind::D3Usb) {
-        if (operation == AccessOperation::Grant) {
-            // Pin the validated character device through authentication. Never
-            // grant/revoke access to a different node reusing the same USB address.
-            m_usbDeviceFd = ::open(QFile::encodeName(port).constData(),
-                                  O_PATH | O_NOFOLLOW | O_CLOEXEC);
-            struct stat pinned {}, current {};
-            if (m_usbDeviceFd < 0 || ::fstat(m_usbDeviceFd, &pinned) != 0
-                || ::lstat(QFile::encodeName(port).constData(), &current) != 0
-                || !S_ISCHR(pinned.st_mode) || pinned.st_ino != current.st_ino
-                || pinned.st_dev != current.st_dev || !selectedPortIsValidDevice()) {
-                if (m_usbDeviceFd >= 0) ::close(m_usbDeviceFd);
-                m_usbDeviceFd = -1;
-                emit accessOperationFinished(QStringLiteral("grant"), false,
-                    QStringLiteral("The USB device was disconnected or changed."));
-                return;
-            }
-            m_grantedDeviceIdentity = QStringLiteral("%1:%2:%3")
-                .arg(qulonglong(pinned.st_dev)).arg(qulonglong(pinned.st_ino))
-                .arg(qulonglong(pinned.st_rdev));
-        }
-        const QString pinnedPath = QStringLiteral("/proc/%1/fd/%2")
-            .arg(::getpid()).arg(m_usbDeviceFd);
-        if (operation == AccessOperation::Grant) {
-            const QString getfacl = trustedSystemExecutable(QStringLiteral("getfacl"));
-            QProcess snapshot;
-            snapshot.start(getfacl, {QStringLiteral("--omit-header"),
-                                    QStringLiteral("--numeric"), pinnedPath});
-            if (getfacl.isEmpty() || !snapshot.waitForFinished(3000)
-                || snapshot.exitStatus() != QProcess::NormalExit || snapshot.exitCode() != 0) {
-                ::close(m_usbDeviceFd);
-                m_usbDeviceFd = -1;
-                emit accessOperationFinished(QStringLiteral("grant"), false,
-                    QStringLiteral("Cannot read the USB device ACL. Install the acl package and retry."));
-                return;
-            }
-            m_originalUsbAcl = "# file: " + pinnedPath.toUtf8() + '\n'
-                + snapshot.readAllStandardOutput();
-            setfaclArguments.last() = pinnedPath;
-        } else {
-            // Restore pre-existing user entries and the ACL mask as well.
-            setfaclArguments = {QStringLiteral("--restore=-")};
-        }
-    }
     m_accessOperation = operation;
     if (operation == AccessOperation::Grant) {
-        if (m_kind == DeviceKind::Serial)
-            m_grantedDeviceIdentity = deviceIdentity(port);
+        m_grantedDeviceIdentity = deviceIdentity(port);
         m_grantedPortNumber = port;
         m_grantedUserId = userId;
     }
@@ -446,10 +392,6 @@ void SerialPortManager::startAccessOperation(AccessOperation operation)
     m_accessProcess.setArguments(QStringList{setfacl} + setfaclArguments);
     setPermissionOperationBusy(true);
     m_accessProcess.start();
-    if (m_kind == DeviceKind::D3Usb && operation == AccessOperation::Release) {
-        m_accessProcess.write(m_originalUsbAcl);
-        m_accessProcess.closeWriteChannel();
-    }
 #else
     Q_UNUSED(operation)
 #endif
@@ -470,9 +412,7 @@ void SerialPortManager::finishAccessOperation(bool success,
             clearTemporaryAccess();
         }
         updateSelectedPortAccess();
-        const bool verified = success && m_selectedPortAccessible
-            && (m_kind != DeviceKind::D3Usb
-                || deviceIdentity(m_selectedPortNumber) == m_grantedDeviceIdentity);
+        const bool verified = success && m_selectedPortAccessible;
         const bool releaseAfterGrant = m_releaseRequested || !verified;
         m_releaseRequested = false;
         emit accessOperationFinished(
@@ -526,16 +466,9 @@ void SerialPortManager::clearTemporaryAccess()
 {
     if (!m_temporaryAccessActive && m_grantedPortNumber.isEmpty())
         return;
-#ifdef Q_OS_LINUX
-    if (m_usbDeviceFd >= 0) {
-        ::close(m_usbDeviceFd);
-        m_usbDeviceFd = -1;
-    }
-#endif
     m_temporaryAccessActive = false;
     m_grantedPortNumber.clear();
     m_grantedDeviceIdentity.clear();
-    m_originalUsbAcl.clear();
     m_grantedUserId.clear();
     emit temporaryAccessChanged();
 }

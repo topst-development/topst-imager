@@ -1,0 +1,6 @@
+# Copyright (C) 2026 Telechips Inc.
+# SPDX-License-Identifier: LGPL-3.0-only
+
+# Apply before 73-seat-late.rules so logind grants the active local user access.
+# FWDN re-enumerates with the same VID/PID after uploading its RAM loader.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="140e", ATTR{idProduct}=="b201", ENV{TOPST_IMAGER_UACCESS}="1", TAG+="uaccess"

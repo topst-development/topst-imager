@@ -334,26 +334,28 @@ the permission error. Fix the reported problem and choose **Grant Temporary
 Access** again.
 
 - D3-G uses a direct USB device (`140e:b201`) instead of a serial port.
-  On Linux its boot-mode/board-detection screen checks read/write access to
-  `/dev/bus/usb/<bus>/<device>`. If access is missing, choose **Grant Temporary
-  Access** and approve system authentication. The app uses `pkexec` and
-  `setfacl` to grant access only to the signed-in user, without running Imager
-  or FWDN as root. Existing device ownership and global permissions are kept.
-  Access is removed after flashing succeeds, fails or is canceled, or when
-  leaving setup. Disconnecting the board removes the device node and its ACL;
-  reconnecting may require granting access again. If multiple D3-G boards are
-  connected, disconnect the others before flashing (FWDN selects its USB target).
-  Already-accessible devices need no authentication.
+  The Debian package installs `/usr/lib/udev/rules.d/70-topst-d3.rules` before
+  the system's `73-seat-late.rules`. Its `uaccess` tag lets systemd-logind grant
+  the active local desktop user read/write access whenever the board connects,
+  including the USB re-enumeration after FWDN uploads its RAM loader.
+  Imager and FWDN run as the signed-in user; D3-G has no temporary-access button.
+  This rule applies to every D3-G with that VID/PID, independently of whether
+  Imager is running. An SSH login alone does not receive desktop-seat access.
 
-  For an optional persistent desktop-session rule, use
-  `/etc/udev/rules.d/70-topst.rules` (before `73-seat-late.rules`):
+  Installation reloads the rules and applies them to connected D3-G devices.
+  If access is missing, reconnect USB and press **Check Again**. Check that the
+  package is installed and the user has an active local desktop session.
+  Connect only one D3-G at a time because FWDN selects its own USB target.
+  For a source/tarball installation, install `deploy/linux/70-topst-d3.rules`
+  under `/usr/lib/udev/rules.d/`, reload udev rules and reconnect the board.
 
-  ```text
-  SUBSYSTEM=="usb", ATTR{idVendor}=="140e", ATTR{idProduct}=="b201", TAG+="uaccess"
-  ```
-
-  Reload udev rules and reconnect the board after changing the rule. This is
-  optional; the in-app temporary access flow requires no udev rule.
+  `sudo dpkg -r topst-imager` and `sudo dpkg -P topst-imager` both remove the
+  package-owned rule and reload udev. Removal also clears logind-managed named
+  user ACLs on connected D3-G nodes previously tagged by this package, unless
+  another rule still grants `uaccess`. Base permissions and named group ACLs
+  are preserved. Close Imager before removing the package: existing open USB
+  handles cannot be revoked by changing file permissions. Administrator rules
+  under `/etc/udev/rules.d/` are never deleted.
 
 - D3-G detection on Linux matches the USB manufacturer/product string against
   `*Telechips*`. If your board reports different strings, add a `hardware_ids`

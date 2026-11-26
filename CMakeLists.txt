@@ -290,6 +290,12 @@ if(UNIX AND NOT APPLE AND TOPST_PACKAGE_DEB)
     install(PROGRAMS deploy/linux/topst-imager DESTINATION /usr/bin)
     install(FILES deploy/linux/topst-imager.desktop
         DESTINATION /usr/share/applications)
+    install(FILES deploy/linux/70-topst-d3.rules
+        DESTINATION /usr/lib/udev/rules.d)
+    set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
+        "${CMAKE_CURRENT_SOURCE_DIR}/deploy/linux/postinst"
+        "${CMAKE_CURRENT_SOURCE_DIR}/deploy/linux/postrm")
+    set(CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION TRUE)
 
     set(CPACK_GENERATOR DEB)
     set(CPACK_PACKAGE_NAME "topst-imager")
@@ -304,7 +310,7 @@ if(UNIX AND NOT APPLE AND TOPST_PACKAGE_DEB)
     set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
     set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
     # Prefer the split pkexec package; retain compatibility with older distributions.
-    set(CPACK_DEBIAN_PACKAGE_DEPENDS "unzip, acl, pkexec | policykit-1, libxcb-cursor0")
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "unzip, acl, pkexec | policykit-1, udev, libxcb-cursor0")
     include(CPack)
 elseif(UNIX AND NOT APPLE)
     set(CPACK_GENERATOR TGZ)
@@ -318,6 +324,15 @@ endif()
 
 if(BUILD_TESTING)
     find_package(Qt6 6.12 REQUIRED COMPONENTS Test)
+
+    if(UNIX AND NOT APPLE)
+        find_package(Python3 QUIET COMPONENTS Interpreter)
+        if(Python3_Interpreter_FOUND)
+            add_test(NAME linux-udev-packaging
+                COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux-udev-packaging.py)
+        endif()
+    endif()
 
     add_test(NAME license-policy
         COMMAND ${CMAKE_COMMAND}

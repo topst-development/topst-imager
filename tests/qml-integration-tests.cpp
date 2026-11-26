@@ -160,6 +160,8 @@ class QmlIntegrationTests : public QObject
 private slots:
     void d3UsbAccessRejectsUnselectedDevice();
     void d3UsbPermissionGatesFlashing();
+    void serialPermissionButtons_data();
+    void serialPermissionButtons();
     void initTestCase();
     void packagedQmlWorkflow();
     void liveQmlLoads();
@@ -721,12 +723,18 @@ void QmlIntegrationTests::liveQmlLoads()
 void QmlIntegrationTests::d3UsbAccessRejectsUnselectedDevice()
 {
     SerialPortManager access(nullptr, SerialPortManager::DeviceKind::D3Usb);
-    // Invalid selections cannot redirect a privileged command to an arbitrary path.
+    // D3-G monitoring must never start a privileged ACL command.
+    QSignalSpy result(&access, &SerialPortManager::accessOperationFinished);
+    access.grantSelectedPortAccess();
+    QCOMPARE(result.size(), 1);
+    QVERIFY(!result.first().at(1).toBool());
+    QVERIFY(!access.permissionOperationBusy());
+    QVERIFY(!access.temporaryAccessActive());
     access.selectPortAt(-1);
     access.selectPortAt(1000000);
     if (access.ports().isEmpty()) {
         QVERIFY(!access.selectedPortAccessible());
-        QSignalSpy result(&access, &SerialPortManager::accessOperationFinished);
+        result.clear();
         access.grantSelectedPortAccess();
         QCOMPARE(result.size(), 1);
         QVERIFY(!result.first().at(1).toBool());
@@ -775,8 +783,10 @@ void QmlIntegrationTests::d3UsbPermissionGatesFlashing()
     settle(window);
     auto *grant = window->findChild<QQuickItem *>("d3PermissionButton");
     auto *flash = window->findChild<QQuickItem *>("d3FlashButton");
-    QVERIFY(grant && flash);
-    QVERIFY(grant->isVisible());
+    QVERIFY(!grant);
+    QVERIFY(flash);
+    auto *hint = window->findChild<QQuickItem *>("d3AccessHint");
+    QVERIFY(hint && hint->isVisible());
     QVERIFY(!flash->isEnabled());
     auto *box = window->findChild<QQuickItem *>("d3RecognitionContent");
     auto *check = window->findChild<QQuickItem *>("d3CheckAgainButton");
@@ -786,7 +796,7 @@ void QmlIntegrationTests::d3UsbPermissionGatesFlashing()
              QStringLiteral("th"), QStringLiteral("de")}) {
         window->setProperty("uiLanguage", language);
         settle(window);
-        for (auto *button : {grant, check, flash}) {
+        for (auto *button : {check, flash}) {
             const QPointF topLeft = button->mapToItem(box, QPointF(0, 0));
             QVERIFY2(topLeft.x() >= 0 && topLeft.y() >= 0,
                      qPrintable(language + " button starts outside box"));
@@ -795,9 +805,25 @@ void QmlIntegrationTests::d3UsbPermissionGatesFlashing()
                      qPrintable(language + " button extends outside box"));
         }
     }
+    // A disconnected or ambiguous device selection must never enable flashing.
+    access->setProperty("selectedPortNumber", QString());
+    access->setProperty("ports", QVariantList{});
+    QCoreApplication::processEvents();
+    QVERIFY(!flash->isEnabled());
+    QVERIFY(!hint->isVisible());
+    access->setProperty("ports", QVariantList{QVariantMap{}, QVariantMap{}});
+    QCoreApplication::processEvents();
+    QVERIFY(!flash->isEnabled());
+    QVERIFY(visibleTextContains(window, QStringLiteral("D3-G")));
+    // udev re-enumeration changes the node; the monitor must accept its new ACL.
+    access->setProperty("ports", QVariantList{QVariantMap{}});
+    access->setProperty("selectedPortNumber", QStringLiteral("/dev/bus/usb/001/011"));
+    QCoreApplication::processEvents();
+    QVERIFY(!flash->isEnabled());
+    QVERIFY(hint->isVisible());
     access->setProperty("selectedPortAccessible", true);
     QCoreApplication::processEvents();
-    QVERIFY(!grant->isVisible());
+    QVERIFY(!hint->isVisible());
     QVERIFY(flash->isEnabled());
     access->setProperty("permissionOperationBusy", true);
     QCoreApplication::processEvents();
@@ -806,10 +832,89 @@ void QmlIntegrationTests::d3UsbPermissionGatesFlashing()
     access->setProperty("selectedPortAccessible", false);
     access->setProperty("permissionSetupSupported", false);
     QCoreApplication::processEvents();
-    QVERIFY(!grant->isVisible());
+    QVERIFY(!hint->isVisible());
     QVERIFY(flash->isEnabled());
     // Destroy the root before the context objects referenced by its bindings.
     fixture.engine.clearComponentCache();
+    delete window;
+}
+
+void QmlIntegrationTests::serialPermissionButtons_data()
+{
+    QTest::addColumn<QString>("deviceId");
+    QTest::addColumn<QString>("buttonName");
+    QTest::newRow("AI-G") << QStringLiteral("ai-g") << QStringLiteral("aiPermissionButton");
+    QTest::newRow("VCP-G") << QStringLiteral("vcp-g") << QStringLiteral("vcpPermissionButton");
+}
+
+void QmlIntegrationTests::serialPermissionButtons()
+{
+    QFETCH(QString, deviceId);
+    QFETCH(QString, buttonName);
+    QmlFixture fixture;
+    DeviceManager devices(QString(), {deviceId});
+    QQmlComponent mock(&fixture.engine);
+    mock.setData(R"(
+        import QtQml
+        QtObject {
+            property bool permissionSetupSupported: true
+            property bool selectedPortAccessible: false
+            property bool permissionOperationBusy: false
+            property bool temporaryAccessActive: false
+            property int selectedPortPosition: 0
+            property string selectedPortNumber: "/dev/ttyUSB0"
+            property var ports: [{ label: "Test serial", number: "/dev/ttyUSB0" }]
+            property string errorString: ""
+            property int grants: 0
+            property int releases: 0
+            signal accessOperationFinished(string operation, bool success, string details)
+            function refresh() {}
+            function selectPortAt(position) { selectedPortPosition = position; }
+            function grantSelectedPortAccess() {
+                grants++;
+                selectedPortAccessible = true;
+                temporaryAccessActive = true;
+            }
+            function releaseTemporaryAccess() {
+                releases++;
+                selectedPortAccessible = false;
+                temporaryAccessActive = false;
+            }
+        }
+    )", QUrl());
+    QScopedPointer<QObject> access(mock.create());
+    QVERIFY2(access, qPrintable(mock.errorString()));
+    fixture.engine.rootContext()->setContextProperty("SerialPortManager", access.data());
+    fixture.engine.rootContext()->setContextProperty("DeviceManager", &devices);
+    fixture.engine.load(QUrl(QStringLiteral("qrc:/qt/qml/TopstTest/qml/main.qml")));
+    QVERIFY(!fixture.engine.rootObjects().isEmpty());
+    auto *window = qobject_cast<QQuickWindow *>(fixture.engine.rootObjects().first());
+    QVERIFY(window);
+    const auto boards = fixture.catalog.devices();
+    for (int i = 0; i < boards.size(); ++i) {
+        if (boards.at(i).toMap().value("device_id").toString() == deviceId)
+            window->setProperty("selectedDeviceIndex", i);
+    }
+    QMetaObject::invokeMethod(window, "goToMainStep", Q_ARG(QVariant, QVariant(3)));
+    QMetaObject::invokeMethod(window, "goToFlashSetupStep",
+        Q_ARG(QVariant, QVariant(deviceId == "ai-g" ? 2 : 1)));
+    settle(window);
+    auto *button = window->findChild<QQuickItem *>(buttonName);
+    QVERIFY(button && button->isVisible() && button->isEnabled());
+    access->setProperty("permissionOperationBusy", true);
+    QCoreApplication::processEvents();
+    QVERIFY(!button->isEnabled());
+    access->setProperty("permissionOperationBusy", false);
+    QCoreApplication::processEvents();
+    QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
+    QCoreApplication::processEvents();
+    QCOMPARE(access->property("grants").toInt(), 1);
+    QVERIFY(access->property("temporaryAccessActive").toBool());
+    QVERIFY(!button->isVisible());
+    QMetaObject::invokeMethod(window, "goToMainStep", Q_ARG(QVariant, QVariant(2)));
+    QCoreApplication::processEvents();
+    QCOMPARE(access->property("releases").toInt(), 1);
+    QVERIFY(!access->property("temporaryAccessActive").toBool());
     delete window;
 }
 
