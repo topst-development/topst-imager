@@ -203,15 +203,16 @@ or the Kitware APT repository). Ubuntu 24.04 ships CMake 3.28.
 1. Install the build dependencies (Debian/Ubuntu names):
 
    ```bash
-   sudo apt-get install build-essential cmake ninja-build unzip acl policykit-1 \
+   sudo apt-get install build-essential cmake ninja-build unzip acl pkexec \
        libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
        libfontconfig1-dev libfreetype6-dev libdbus-1-3 libegl1 libxcb-cursor0
    ```
 
    `unzip` (or `bsdtar`) is needed at run time to unpack official images.
-   `policykit-1` provides `pkexec`, and `acl` provides `setfacl`; both are
-   runtime requirements for the in-app **Grant Temporary Access** action used
-   with AI-G and VCP-G.
+   The `pkexec` package provides the authorization helper, and `acl` provides
+   `setfacl`; both are runtime requirements for the in-app **Grant Temporary
+   Access** action. On older distributions that do not provide a separate
+   `pkexec` package, install `policykit-1` instead.
 
 2. Install Qt 6.12.0 for Linux (`gcc_64`) with the Qt Online Installer, or with
    [aqtinstall](https://github.com/miurahr/aqtinstall):
@@ -269,9 +270,10 @@ topst-imager
 The Debian package installs the application and Qt runtime under
 `/opt/topst-imager`, with a launcher in `/usr/bin` and a desktop menu entry.
 Qt SDK and Qt Creator are not needed on the target computer. `dpkg-shlibdeps`
-records system library dependencies; unzip, ACL tools and PolicyKit are also
-required. Build on the oldest supported distribution and verify on each target
-distribution: bundled Qt does not eliminate glibc or graphics compatibility
+records system library dependencies; unzip, ACL tools and `pkexec` are also
+required. The package accepts `pkexec | policykit-1` so either package can
+provide the authorization helper. Build on the oldest supported distribution
+and verify on each target distribution: bundled Qt does not eliminate glibc or graphics compatibility
 requirements. Debian packaging requires `dpkg-deb` and `dpkg-shlibdeps`.
 
 #### Linux FWDN tools
@@ -319,9 +321,12 @@ the kernel removes its device node, including the ACL. This avoids a permanent
 Install the runtime helpers before starting the app:
 
 ```bash
-sudo apt-get install policykit-1 acl
+sudo apt-get install pkexec acl
 command -v pkexec setfacl
 ```
+
+On older distributions without a separate `pkexec` package, install
+`policykit-1` instead.
 
 If `pkexec` or `setfacl` is missing, untrusted, or the authentication request
 is canceled, TOPST Imager leaves **Start Flashing** unavailable and displays

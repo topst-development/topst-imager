@@ -352,7 +352,8 @@ void SerialPortManager::startAccessOperation(AccessOperation operation)
             operation == AccessOperation::Grant ? QStringLiteral("grant")
                                                 : QStringLiteral("release"),
             false,
-            QStringLiteral("pkexec was not found. Install policykit-1 and try again."));
+            QStringLiteral("pkexec was not found. Install pkexec "
+                           "(or policykit-1 on older distributions) and try again."));
         return;
     }
     if (setfacl.isEmpty()) {
