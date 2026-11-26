@@ -116,6 +116,17 @@ try {
 
     $requiredRuntimePaths = @(
         $mainExecutable,
+        (Join-Path $distDirectory "TopstFwdnPty.exe"),
+        (Join-Path $distDirectory "tools\fwdn_d3\fwdn_d3.exe"),
+        (Join-Path $distDirectory "tools\fwdn_d3\VtcUsbPort.dll"),
+        (Join-Path $distDirectory "tools\fwdn_d3\boot-firmware\fwdn.json"),
+        (Join-Path $distDirectory "tools\fwdn_d3\boot-firmware\boot.single.json"),
+        (Join-Path $distDirectory "tools\fwdn_ai\fwdn_ai.exe"),
+        (Join-Path $distDirectory "tools\fwdn_ai\boot-firmware\tcc750x_fwdn.json"),
+        (Join-Path $distDirectory "tools\fwdn_ai\boot-firmware\tcc750x_boot.json"),
+        (Join-Path $distDirectory "tools\fwdn_vcp\fwdn_vcp.exe"),
+        (Join-Path $distDirectory "tools\fwdn_vcp\VtcUsbPort.dll"),
+        (Join-Path $distDirectory "tools\fwdn_vcp\vcp_fwdn.rom"),
         (Join-Path $distDirectory "Qt6Core.dll"),
         (Join-Path $distDirectory "Qt6Gui.dll"),
         (Join-Path $distDirectory "Qt6Qml.dll"),

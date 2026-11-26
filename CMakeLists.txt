@@ -256,9 +256,10 @@ if(WIN32)
     install(DIRECTORY tools/
         DESTINATION tools
         OPTIONAL
-        PATTERN "*/fwdn_d3" EXCLUDE
-        PATTERN "*/fwdn_ai" EXCLUDE
-        PATTERN "*/fwdn_vcp" EXCLUDE
+        # Match the Linux binaries only, not their containing board folders.
+        REGEX "/fwdn_d3/fwdn_d3$" EXCLUDE
+        REGEX "/fwdn_ai/fwdn_ai$" EXCLUDE
+        REGEX "/fwdn_vcp/fwdn_vcp$" EXCLUDE
     )
 else()
     # Windows FWDN binaries are useless on Linux; ship only what is portable
