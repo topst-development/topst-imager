@@ -25,6 +25,10 @@
   #define InstallerAssetsDir "assets"
 #endif
 
+#ifndef InstallerBaseName
+  #define InstallerBaseName "TOPST-Imager-" + AppVersion + "-Windows-x64-Setup"
+#endif
+
 #define AppExeName "TOPST Imager.exe"
 
 [Setup]
@@ -39,7 +43,7 @@ DefaultGroupName=TOPST Imager
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
 OutputDir={#OutputDir}
-OutputBaseFilename=TOPST Imager
+OutputBaseFilename={#InstallerBaseName}
 SetupIconFile={#IconFile}
 UninstallDisplayIcon={app}\{#AppExeName}
 PrivilegesRequired=lowest
@@ -72,7 +76,7 @@ VersionInfoProductVersion={#AppNumericVersion}
 VersionInfoVersion={#AppNumericVersion}
 VersionInfoProductTextVersion={#AppVersion}
 VersionInfoTextVersion={#AppVersion}
-VersionInfoOriginalFileName=TOPST Imager.exe
+VersionInfoOriginalFileName={#InstallerBaseName}.exe
 
 [Languages]
 Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"

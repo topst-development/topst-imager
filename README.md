@@ -45,7 +45,8 @@ change its network configuration.
 
 ## Installation and launch (Windows)
 
-Download `TOPST Imager.exe` from GitHub Releases and run it. The default
+Download `TOPST-Imager-<version>-Windows-x64-Setup.exe` from GitHub Releases
+and run it (for example, `TOPST-Imager-0.9.0-b-Windows-x64-Setup.exe`). The default
 installation location is:
 
 ```text
@@ -388,7 +389,7 @@ The output is created in the `release` folder.
 
 | File | Purpose |
 | --- | --- |
-| `TOPST Imager.exe` | Installer for a user account |
+| `TOPST-Imager-<version>-Windows-x64-Setup.exe` | Installer for a user account |
 | `TOPST-Imager-<version>-Windows-x64.zip` | Portable distribution |
 | `SHA256SUMS.txt` | Integrity check for the release files |
 

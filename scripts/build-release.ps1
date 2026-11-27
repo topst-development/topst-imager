@@ -173,8 +173,8 @@ try {
             throw "Inno Setup 7 ISCC.exe was not found. Install Inno Setup 7 or pass -InnoSetupPath. The dist directory and portable ZIP were created successfully."
         }
 
-        $installerOutput = Join-Path $releaseDirectory `
-            "TOPST Imager.exe"
+        $installerBaseName = "TOPST-Imager-$appVersion-Windows-x64-Setup"
+        $installerOutput = Join-Path $releaseDirectory "$installerBaseName.exe"
         if (Test-Path -LiteralPath $installerOutput) {
             Remove-Item -LiteralPath $installerOutput -Force
         }
@@ -182,6 +182,7 @@ try {
             "/Qp" `
             "/DAppVersion=$appVersion" `
             "/DAppNumericVersion=$appNumericVersion" `
+            "/DInstallerBaseName=$installerBaseName" `
             "/DDistDir=$distDirectory" `
             "/DOutputDir=$releaseDirectory" `
             "/DIconFile=$(Join-Path $projectRoot 'images\topstlogo.ico')" `
